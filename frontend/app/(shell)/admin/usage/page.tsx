@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Bar } from "@/components/ui/Bar";
 import { Panel } from "@/components/ui/Panel";
+import { UsageSkeleton } from "@/components/skeletons/UsageSkeleton";
 import { Pill } from "@/components/ui/Pill";
 import { usageFraction, usageLevel, type UsageDetail } from "@/lib/usage";
 
@@ -106,56 +107,61 @@ export default function AdminUsagePage() {
         sx={{ display: "grid", gap: 2, alignItems: "start", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "320px minmax(0, 1fr)" }, maxWidth: 1180 }}
       >
       <DefaultLimitsPanel onSaved={() => void mutate()} />
-      <Panel sx={{ p: "4px 20px" }}>
-        <Table sx={TABLE_SX}>
-          <TableHead>
-            <TableRow>
-              <TableCell>User</TableCell>
-              <TableCell>Analysis runs</TableCell>
-              <TableCell>Chat messages</TableCell>
-              <TableCell />
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map((user) => (
-              <TableRow key={user.id} sx={{ "&:last-of-type td": { borderBottom: 0 } }}>
-                <TableCell data-cell="user">
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
-                    <Avatar email={user.email} />
-                    <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: { xs: "nowrap", md: "normal" } }}>
-                      {user.email}
-                    </Box>
-                  </Box>
-                </TableCell>
-                <TableCell data-cell="analysis" data-label="Analysis runs">
-                  <UsageCell usage={user.analysis} name={`${user.email}, analysis runs`} />
-                </TableCell>
-                <TableCell data-cell="chat" data-label="Chat messages">
-                  <UsageCell usage={user.chat} name={`${user.email}, chat messages`} />
-                </TableCell>
-                <TableCell data-cell="status" align="right">
-                  <Pill tone={LEVEL[user.level].tone}>
-                    {user.level !== "ok" && <AlertTriangle size={12} aria-hidden />}
-                    {LEVEL[user.level].label}
-                  </Pill>
-                </TableCell>
+      {/* No table, and so no totals of zero, before the users are read. */}
+      {users ? (
+        <Panel sx={{ p: "4px 20px" }}>
+          <Table sx={TABLE_SX}>
+            <TableHead>
+              <TableRow>
+                <TableCell>User</TableCell>
+                <TableCell>Analysis runs</TableCell>
+                <TableCell>Chat messages</TableCell>
+                <TableCell />
               </TableRow>
-            ))}
-            <TableRow data-total="">
-              <TableCell data-cell="user" sx={{ fontWeight: 650 }}>
-                Total
-              </TableCell>
-              <TableCell data-cell="analysis" sx={{ fontWeight: 650 }}>
-                {totalAnalysis} runs
-              </TableCell>
-              <TableCell data-cell="chat" sx={{ fontWeight: 650 }}>
-                {totalChat} messages
-              </TableCell>
-              <TableCell />
-            </TableRow>
-          </TableBody>
-        </Table>
-      </Panel>
+            </TableHead>
+            <TableBody>
+              {rows.map((user) => (
+                <TableRow key={user.id} sx={{ "&:last-of-type td": { borderBottom: 0 } }}>
+                  <TableCell data-cell="user">
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
+                      <Avatar email={user.email} />
+                      <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: { xs: "nowrap", md: "normal" } }}>
+                        {user.email}
+                      </Box>
+                    </Box>
+                  </TableCell>
+                  <TableCell data-cell="analysis" data-label="Analysis runs">
+                    <UsageCell usage={user.analysis} name={`${user.email}, analysis runs`} />
+                  </TableCell>
+                  <TableCell data-cell="chat" data-label="Chat messages">
+                    <UsageCell usage={user.chat} name={`${user.email}, chat messages`} />
+                  </TableCell>
+                  <TableCell data-cell="status" align="right">
+                    <Pill tone={LEVEL[user.level].tone}>
+                      {user.level !== "ok" && <AlertTriangle size={12} aria-hidden />}
+                      {LEVEL[user.level].label}
+                    </Pill>
+                  </TableCell>
+                </TableRow>
+              ))}
+              <TableRow data-total="">
+                <TableCell data-cell="user" sx={{ fontWeight: 650 }}>
+                  Total
+                </TableCell>
+                <TableCell data-cell="analysis" sx={{ fontWeight: 650 }}>
+                  {totalAnalysis} runs
+                </TableCell>
+                <TableCell data-cell="chat" sx={{ fontWeight: 650 }}>
+                  {totalChat} messages
+                </TableCell>
+                <TableCell />
+              </TableRow>
+            </TableBody>
+          </Table>
+        </Panel>
+      ) : (
+        !loadError && <UsageSkeleton />
+      )}
       </Box>
     </Box>
   );

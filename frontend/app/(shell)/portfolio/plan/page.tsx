@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { useSearchParams } from "next/navigation";
-import { Alert, Box, Button, Skeleton, Typography } from "@mui/material";
+import { Alert, Box, Button, Typography } from "@mui/material";
 import { Check, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import type { PortfolioSummary } from "@/lib/api/portfolio-types";
@@ -21,6 +21,7 @@ import { PlanHistory } from "@/components/plan/PlanHistory";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PortfolioTabs } from "@/components/portfolio/PortfolioTabs";
 import { Panel } from "@/components/ui/Panel";
+import { PlanSkeleton } from "@/components/skeletons/PlanSkeleton";
 
 const STEPS = [
   "Open Portfolio and edit a holding, or add a ticker to the watchlist.",
@@ -212,7 +213,7 @@ export default function PlanPage() {
             Could not load your portfolio.
           </Alert>
         )}
-        {!summaryError && !ready && <Skeleton variant="rounded" height={72} />}
+        {!summaryError && !ready && <PlanSkeleton />}
         {ready && !hasTargets(summary) && <NoTargets />}
         {ready && hasTargets(summary) && <ThisMonth initialAmount={prefs?.monthly_contribution ?? null} active={view === "month"} />}
       </Box>

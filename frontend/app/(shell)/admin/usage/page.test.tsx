@@ -106,4 +106,23 @@ describe("AdminUsagePage", () => {
 
     await waitFor(() => expect(screen.getByText(/could not load usage/i)).toBeInTheDocument());
   });
+  it("shows no totals before the users are read", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    renderFresh(<AdminUsagePage />);
+
+    expect(screen.queryByText("Total")).not.toBeInTheDocument();
+    expect(document.querySelector('[data-shape="usage"]')).not.toBeNull();
+  });
+
+  it("drops the skeleton when the users cannot be read", async () => {
+    apiFetch.mockImplementation(async (path: string) => {
+      if (path === "/admin/limit-defaults") return { analysis_limit: 100, chat_limit: 500 };
+      throw new Error("down");
+    });
+    renderFresh(<AdminUsagePage />);
+
+    expect(await screen.findByText(/could not load usage/i)).toBeInTheDocument();
+    expect(document.querySelector('[data-shape="usage"]')).toBeNull();
+    expect(screen.queryByText("Total")).not.toBeInTheDocument();
+  });
 });
