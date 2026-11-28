@@ -61,6 +61,15 @@ describe("CompanyOverview", () => {
     apiFetch.mockRejectedValue(new FakeApiError(404));
     render(<SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}><CompanyOverview ticker="PRIVATE" /></SWRConfig>);
     expect(await screen.findByText("This company is no longer in your Discover list.")).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
     await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(1));
+  });
+
+  it("loads with a skeleton of the company page", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    render(<SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}><CompanyOverview ticker="HLDN" /></SWRConfig>);
+
+    expect(screen.getByRole("status", { name: "Loading" }).querySelector('[data-shape="company"]')).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Back to Discover" })).toBeInTheDocument();
   });
 });
