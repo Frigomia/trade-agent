@@ -3,9 +3,9 @@ import { Bone, Loading } from "@/components/ui/Placeholder";
 import { Lines, Row, SkeletonPanel } from "./parts";
 
 /** One row of a settings list: an icon and its label. */
-function SettingRow({ divider = false }: { divider?: boolean }) {
+function SettingRow({ divider = false, py = 2 }: { divider?: boolean; py?: number }) {
   return (
-    <Row sx={{ py: 1.75, borderBottom: divider ? "1px solid var(--line)" : 0 }}>
+    <Row sx={{ py, borderBottom: divider ? "1px solid var(--line)" : 0 }}>
       <Bone w="1.25rem" h="1.25rem" />
       <Bone w="40%" />
     </Row>
@@ -30,14 +30,16 @@ export function AccountSkeleton() {
         </SkeletonPanel>
         <SkeletonPanel sx={{ p: "18px 20px" }}>
           <Bone w="8rem" h="1rem" />
-          <Lines widths={["100%", "100%"]} h="0.5rem" />
+          <Lines widths={["40%", "100%"]} />
+          <Lines widths={["40%", "100%"]} h="0.5rem" />
+          <Bone w="70%" h="1.5rem" sx={{ display: { md: "none" } }} />
         </SkeletonPanel>
         {/* The Claude key and Telegram panels. */}
-        {[0, 1].map((panel) => (
+        {[{ xs: "3.5rem", md: "3.5rem" }, { xs: "3rem", md: "1.5rem" }].map((control, panel) => (
           <SkeletonPanel key={panel} sx={{ p: "18px 20px" }}>
             <Bone w="7rem" h="1rem" />
             <Bone w="75%" />
-            <Bone h="2.25rem" />
+            <Bone h={control} r="14px" />
           </SkeletonPanel>
         ))}
         <SkeletonPanel sx={{ p: "2px 20px", gap: 0 }}>
@@ -53,13 +55,16 @@ export function AccountSkeleton() {
         </SkeletonPanel>
         <SkeletonPanel sx={{ p: "18px 20px", display: { xs: "none", md: "grid" } }}>
           <Bone w="9rem" h="1rem" />
-          <Bone h="2.75rem" r="14px" />
-          <Bone h="2.75rem" r="14px" />
+          <Lines widths={["90%", "70%"]} />
+          <Bone h="3.5rem" r="14px" />
+          <Bone h="3.5rem" r="14px" />
+          <Bone h="3.5rem" r="14px" />
+          <Lines widths={["80%", "60%"]} />
           <Bone w="10rem" h="2.5rem" />
         </SkeletonPanel>
         <SkeletonPanel sx={{ p: "8px 12px", gap: 0 }}>
-          <SettingRow />
-          <SettingRow />
+          <SettingRow py={3.5} />
+          <SettingRow py={3.5} />
         </SkeletonPanel>
         <Bone h="2.75rem" />
       </Box>

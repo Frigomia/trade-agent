@@ -12,7 +12,11 @@ export function ScanResultsSkeleton() {
         ))}
       </Box>
       <Box sx={{ px: 0.5 }}>
-        <Lines widths={["100%", "80%"]} />
+        <Lines widths={["100%", "96%", "70%"]} />
+        {/* The same paragraph runs to about seven lines on a phone. */}
+        <Box sx={{ display: { md: "none" }, mt: 1 }}>
+          <Lines widths={["94%", "98%", "88%", "50%"]} />
+        </Box>
       </Box>
       <Bone h={{ xs: "3.25rem", md: "2.75rem" }} />
       <SkeletonPanel sx={{ p: "4px 20px", gap: 0 }}>

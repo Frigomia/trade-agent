@@ -10,7 +10,8 @@ export function TrackRecordSkeleton() {
     <Loading shape="track-record">
       <SkeletonPanel sx={{ p: "20px 24px", mb: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 2.5 }}>
         {[0, 1].map((group) => (
-          <Box key={group} sx={{ display: "grid", gap: 1.25, alignContent: "start" }}>
+          // A phone usually shows one group; the second is for the two columns.
+          <Box key={group} sx={{ display: { xs: group === 0 ? "grid" : "none", sm: "grid" }, gap: 1.25, alignContent: "start" }}>
             <Bone w="7rem" />
             <Bone w="9rem" />
             <Bone w="6rem" h="2.5rem" />
@@ -18,6 +19,13 @@ export function TrackRecordSkeleton() {
             <Bone h="0.5rem" />
           </Box>
         ))}
+        {/* The note on how the figures are measured. */}
+        <Box sx={{ gridColumn: "1 / -1" }}>
+          <Lines widths={["100%", "92%", "40%"]} />
+          <Box sx={{ display: { sm: "none" }, mt: 1 }}>
+            <Lines widths={["96%", "88%", "94%", "55%"]} />
+          </Box>
+        </Box>
       </SkeletonPanel>
       <SkeletonPanel sx={{ p: "2px 20px", gap: 0 }}>
         {ROWS.map((row) => (

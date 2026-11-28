@@ -112,6 +112,7 @@ describe("AdminUsagePage", () => {
 
     expect(screen.queryByText("Total")).not.toBeInTheDocument();
     expect(document.querySelector('[data-shape="usage"]')).not.toBeNull();
+    expect(document.querySelector('[data-shape="default-limits"]')).not.toBeNull();
   });
 
   it("drops the skeleton when the users cannot be read", async () => {

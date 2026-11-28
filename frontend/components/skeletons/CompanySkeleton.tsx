@@ -20,17 +20,20 @@ export function CompanySkeleton() {
           <Bone w="70%" h="1.125rem" />
           <Lines widths={["90%", "75%"]} />
           <Bone h="2.75rem" />
+          <Lines widths={["95%", "85%", "90%", "70%", "55%"]} />
+          <Bone h="2.75rem" />
         </SkeletonPanel>
         <SkeletonPanel>
           <Bone w="8rem" h="1.125rem" />
           <Bone w="6rem" />
           <Bone w="11rem" h="1.875rem" />
           <Bone w="9rem" />
-          <Bone h="14rem" r="14px" />
+          <Bone h="2.75rem" w="16rem" />
+          <Bone h={{ xs: "16.5rem", md: "20rem" }} r="14px" />
         </SkeletonPanel>
         <SkeletonPanel>
           <Bone w="9rem" h="1.125rem" />
-          <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 1.5 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 2.5 }}>
             {[0, 1, 2, 3, 4].map((fact) => (
               <Box key={fact} sx={{ display: "contents" }}>
                 <Bone w="60%" />
@@ -38,6 +41,7 @@ export function CompanySkeleton() {
               </Box>
             ))}
           </Box>
+          <Lines widths={["70%", "45%"]} />
         </SkeletonPanel>
       </Box>
     </Loading>
