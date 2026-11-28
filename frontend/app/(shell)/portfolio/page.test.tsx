@@ -125,7 +125,7 @@ describe("PortfolioPage", () => {
     renderFresh();
 
     expect(screen.getByRole("heading", { level: 1, name: "Portfolio" })).toBeInTheDocument();
-    expect(loading()).toBeInTheDocument();
+    expect(loading()!.querySelector('[data-shape="portfolio"]')).not.toBeNull();
   });
 
   it("replaces the placeholder with the holdings", async () => {

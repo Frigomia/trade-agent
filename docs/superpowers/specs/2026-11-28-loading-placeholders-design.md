@@ -63,3 +63,8 @@ coming (title, panels, columns, lines), not a few large blocks. Approved 2026-11
   the plan page that already have placeholders.
 - **Done means:** at 1280 px and 390 px the panels of each skeleton start within 16 px of the loaded
   panels and have the same column arrangement. Heights follow the content and may differ.
+
+## Revision, 2026-11-29: Today and Portfolio too
+
+Asked for by the owner: Today's discovery section and Portfolio get skeletons of their own shape, on
+the same rules as the subpages above, replacing the plain blocks. The shared block component is gone.

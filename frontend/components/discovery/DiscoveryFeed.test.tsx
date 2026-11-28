@@ -479,6 +479,7 @@ it("shows a placeholder, not 'No scan yet', before the saved ideas arrive", () =
   renderFeed(undefined);
 
   expect(loading()).toBeInTheDocument();
+  expect(loading()!.querySelector('[data-shape="discovery"]')).not.toBeNull();
   expect(screen.queryByText("No scan yet")).not.toBeInTheDocument();
 });
 

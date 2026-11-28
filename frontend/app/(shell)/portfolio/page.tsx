@@ -20,7 +20,7 @@ import { effectiveTarget, fractionToPercentText } from "@/lib/targetWeight";
 import { ClosedPositions } from "@/components/portfolio/ClosedPositions";
 import { TradeSheet } from "@/components/portfolio/TradeSheet";
 import { Panel } from "@/components/ui/Panel";
-import { Placeholder } from "@/components/ui/Placeholder";
+import { PortfolioSkeleton } from "@/components/skeletons/PortfolioSkeleton";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { RecurringInvestments, RECURRING_PATH } from "@/components/portfolio/RecurringInvestments";
 import type { RecurringData } from "@/lib/api/recurring-types";
@@ -257,7 +257,7 @@ export default function PortfolioPage() {
       )}
 
       {/* The overview, allocation and holdings blocks, while the portfolio is read. */}
-      {!summary && !summaryError && <Placeholder heights={[{ xs: "29.75rem", md: "15.75rem" }, { xs: "46.5rem", md: "24.25rem" }, { xs: "27.75rem", md: "21rem" }]} />}
+      {!summary && !summaryError && <PortfolioSkeleton />}
 
       {summary && open.length > 0 && (
         <Box sx={{ display: "grid", gap: 2 }}>

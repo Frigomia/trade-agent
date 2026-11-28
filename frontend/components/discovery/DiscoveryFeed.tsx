@@ -6,7 +6,7 @@ import { ChevronRight } from "lucide-react";
 import type { DiscoveryIdeas, DiscoveryJob } from "@/lib/api/discovery-types";
 import { commonQuoteDay, isEarlier, runsExhausted, splitIdeas } from "@/lib/discovery";
 import type { UsageDetail } from "@/lib/usage";
-import { Placeholder } from "@/components/ui/Placeholder";
+import { DiscoverySkeleton } from "@/components/skeletons/DiscoverySkeleton";
 import { OpportunityCard } from "./OpportunityCard";
 import { ScanBar } from "./ScanBar";
 import { FirstScan, NoOpportunity, ScanFailed, ScanRunning } from "./ScanStates";
@@ -52,8 +52,7 @@ export function DiscoveryFeed({ ideas, loadError, job, running, startError, prog
   return (
     <Box component="section" aria-label="Discovery" sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 2, mt: 2 }}>
       {loading ? (
-        // The scan bar, then the top idea and the other ideas, each with its heading.
-        <Placeholder heights={[{ xs: "9rem", md: "3.625rem" }, { xs: "33rem", md: "27.75rem" }, { xs: "30rem", md: "18.5rem" }]} />
+        <DiscoverySkeleton />
       ) : (
         <ScanBar scan={scan} job={job} running={running} usage={usage} locked={locked} now={now} onRun={onRun} />
       )}
