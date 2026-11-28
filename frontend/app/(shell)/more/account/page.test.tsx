@@ -95,3 +95,14 @@ describe("AccountPage", () => {
     expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
   });
 });
+
+describe("AccountPage without an email", () => {
+  it("stops showing the skeleton once the account is read", async () => {
+    apiFetch.mockImplementation(async (path: string) =>
+      path === "/me" ? { email: "", role: "user", status: "active" } : { analysis_runs: { used: 0, limit: 1 }, chat_messages: { used: 0, limit: 1 } },
+    );
+    renderFresh();
+
+    await waitFor(() => expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument());
+  });
+});

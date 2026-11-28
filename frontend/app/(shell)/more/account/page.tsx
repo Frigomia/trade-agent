@@ -91,7 +91,7 @@ export default function AccountPage() {
     <Box>
       <PageHeader title="Account" />
       {meError && <Alert severity="error">Could not load your account.</Alert>}
-      {!meError && !me?.email && <AccountSkeleton />}
+      {!meError && !me && <AccountSkeleton />}
       {!meError && me?.email && (
         <Box sx={{ display: "grid", gap: 2, maxWidth: 680, gridTemplateColumns: "minmax(0, 1fr)", alignItems: "start", "@media (min-width: 1280px)": { maxWidth: 1040, gridTemplateColumns: "minmax(0, 1fr) 340px" } }}>
           <Box sx={{ display: "grid", gap: 2 }}>

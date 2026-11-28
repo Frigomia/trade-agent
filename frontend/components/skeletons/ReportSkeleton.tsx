@@ -48,8 +48,8 @@ export function HoldingsReportSkeleton() {
       </Box>
       <SkeletonPanel sx={{ mt: 3, p: "14px 18px" }}>
         <Row sx={{ justifyContent: "flex-end" }}>
-          <Bone w={{ xs: "50%", md: "8rem" }} h="2.75rem" />
-          <Bone w={{ xs: "50%", md: "8rem" }} h="2.75rem" />
+          <Bone w={{ xs: "50%", md: "8rem" }} h="2.75rem" sx={{ flexShrink: 1 }} />
+          <Bone w={{ xs: "50%", md: "8rem" }} h="2.75rem" sx={{ flexShrink: 1 }} />
         </Row>
         <Bone w="70%" sx={{ display: { md: "none" } }} />
       </SkeletonPanel>
