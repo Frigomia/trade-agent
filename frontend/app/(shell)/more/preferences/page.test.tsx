@@ -32,12 +32,48 @@ function renderFresh() {
 
 const LOADED = { risk_tolerance: "moderate", sector_avoid_list: ["Energy"], notes: "long term", monthly_contribution: null, drift_threshold_pct: 5 };
 
+// The loading placeholder is a status too: wait for the page itself before reading its status line.
+async function pageStatus() {
+  await waitFor(() => expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument());
+  return screen.findByRole("status");
+}
+
 describe("PreferencesPage", () => {
   beforeEach(() => {
     apiFetch.mockReset();
     apiFetch.mockImplementation(async (_path: string, init?: RequestInit) =>
       init?.method === "POST" ? JSON.parse(String(init.body)) : LOADED,
     );
+  });
+
+  const loading = () => screen.queryByRole("status", { name: "Loading" });
+
+  it("shows the heading and a placeholder while the preferences load", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    renderFresh();
+
+    expect(screen.getByRole("heading", { level: 1, name: "Preferences" })).toBeInTheDocument();
+    expect(loading()).toBeInTheDocument();
+  });
+
+  it("drops the placeholder when the preferences cannot be read", async () => {
+    apiFetch.mockImplementation(() => Promise.reject(new Error("down")));
+    renderFresh();
+
+    expect(await screen.findByText("Could not load your preferences.")).toBeInTheDocument();
+    expect(loading()).not.toBeInTheDocument();
+  });
+
+  it("shows saved preferences at once, with no placeholder, while they refresh", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    render(
+      <SWRConfig value={{ provider: () => new Map(), fallback: { "/preferences": LOADED } }}>
+        <PreferencesPage />
+      </SWRConfig>,
+    );
+
+    expect(screen.getByDisplayValue("long term")).toBeInTheDocument();
+    expect(loading()).not.toBeInTheDocument();
   });
 
   it("loads the saved values and says preferences never change the score", async () => {
@@ -185,7 +221,7 @@ describe("PreferencesPage", () => {
       const paused = { reason: "limit", limit: 0, resumes_on: "2026-11-01" };
       apiFetch.mockImplementation(async () => ({ ...LOADED, auto_analysis: true, auto_analysis_paused: paused }));
       renderFresh();
-      const line = await screen.findByRole("status");
+      const line = await pageStatus();
       expect(line).toHaveTextContent("Paused: your monthly limit is 0 runs.");
       expect(line).not.toHaveTextContent(/used all/);
       expect(line).not.toHaveTextContent(/resumes on/);
@@ -218,7 +254,7 @@ describe("PreferencesPage", () => {
       const paused = { reason: "limit", limit: 100, resumes_on: "2026-11-01" };
       apiFetch.mockImplementation(async () => ({ ...LOADED, auto_analysis: true, auto_analysis_paused: paused }));
       renderFresh();
-      const line = await screen.findByRole("status");
+      const line = await pageStatus();
       const date = new Date(2026, 10, 1).toLocaleDateString(undefined, {
         day: "numeric",
         month: "long",
@@ -242,7 +278,7 @@ describe("PreferencesPage", () => {
         auto_analysis_paused: { reason: "no_key", limit: null, resumes_on: null },
       }));
       renderFresh();
-      const line = await screen.findByRole("status");
+      const line = await pageStatus();
       expect(line).toHaveTextContent("Paused: connect your Claude key to turn this on.");
       expect(screen.getByRole("link", { name: "connect your Claude key" })).toHaveAttribute(
         "href",
@@ -280,7 +316,7 @@ describe("PreferencesPage", () => {
       apiFetch.mockResolvedValue({ ...LOADED, auto_analysis: true, auto_discovery: true,
         auto_discovery_paused: { reason: "reserved", limit: 20, resumes_on: "2026-11-01" } });
       renderFresh();
-      const status = await screen.findByRole("status");
+      const status = await pageStatus();
       expect(status).toHaveTextContent("your last monthly run is kept available for portfolio analysis or a manual run");
       expect(screen.getByRole("switch", { name: label })).toBeChecked();
     });
