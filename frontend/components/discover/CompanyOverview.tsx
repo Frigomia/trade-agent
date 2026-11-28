@@ -58,7 +58,7 @@ export function CompanyOverview({ ticker }: { ticker: string }) {
           {item.analysis?.charge_state === "pending" && <Typography sx={muted}>Usage settlement is pending. Wait for confirmation before retrying.</Typography>}
           {item.analysis?.charge_state === "refunded" && <Typography sx={muted}>No monthly run is charged for this attempt.</Typography>}
           {item.analysis?.status === "no_opportunity" && <Typography sx={muted}>Research completed: no opportunity. This saved conclusion remains available here.</Typography>}
-          {item.report_id !== null && <Button component={Link} href={`/today/${item.report_id}`} variant="contained">View report</Button>}
+          {item.report_id !== null && <Button component={Link} href={`/today/${item.report_id}?view=idea`} variant="contained">View report</Button>}
           <ResearchAction item={item} details />
           <Typography sx={muted}>Research is for human review. Nothing is sent to a broker.</Typography>
         </Panel>

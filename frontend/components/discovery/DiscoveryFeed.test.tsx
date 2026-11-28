@@ -160,7 +160,7 @@ describe("DiscoveryFeed", () => {
     expect(top).toHaveTextContent("High confidence");
     expect(top).toHaveTextContent("Medium risk");
     expect(top).toHaveTextContent("United States");
-    expect(screen.getByRole("link", { name: "Open the full analysis of Halden Systems" })).toHaveAttribute("href", "/today/1");
+    expect(screen.getByRole("link", { name: "Open the full analysis of Halden Systems" })).toHaveAttribute("href", "/today/1?view=idea");
     expect(screen.getByRole("article", { name: "Brevik Medical" })).toBeInTheDocument();
     expect(screen.queryByText("Run your first scan")).not.toBeInTheDocument();
   });

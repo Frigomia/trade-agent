@@ -156,6 +156,28 @@ describe("RecommendationDetailPage", () => {
     expect(loading()).toBeInTheDocument();
   });
 
+  const shape = () => screen.getByRole("status", { name: "Loading" }).querySelector("[data-shape]")!;
+
+  it.each([
+    ["view=idea", "idea-report"],
+    ["", "holdings-report"],
+    ["view=other", "holdings-report"],
+  ])("loads with the matching skeleton (%s)", (query, expected) => {
+    search = new URLSearchParams(query);
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    renderFresh(<RecommendationDetailPage />);
+
+    expect(shape()).toHaveAttribute("data-shape", expected);
+  });
+
+  it("keeps the idea mark when a superseded idea opens its successor", async () => {
+    search = new URLSearchParams("view=idea");
+    apiFetch.mockImplementation(() => Promise.resolve(rec({ status: "SUPERSEDED", successor_id: 2 })));
+    renderFresh(<RecommendationDetailPage />);
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/today/2?from=superseded&view=idea"));
+  });
+
   it("never calls the API for a non-numeric id", () => {
     routeId = "..%2F..%2Fadmin%2Fusers";
     renderFresh(<RecommendationDetailPage />);

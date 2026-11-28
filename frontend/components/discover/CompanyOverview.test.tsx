@@ -46,7 +46,7 @@ describe("CompanyOverview", () => {
   });
   it("opens only an actual saved report", async () => {
     show({ ...data, company: { ...data.company, report_id: 42, status: "analyzed" } });
-    expect(await screen.findByRole("link", { name: "View report" })).toHaveAttribute("href", "/today/42");
+    expect(await screen.findByRole("link", { name: "View report" })).toHaveAttribute("href", "/today/42?view=idea");
   });
   it("does not claim a refund before settlement is confirmed", async () => {
     show({ ...data, company: { ...data.company, analysis: {

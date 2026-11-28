@@ -46,7 +46,7 @@ describe("DiscoverCard", () => {
     show();
 
     const card = screen.getByRole("listitem");
-    expect(screen.getByRole("link", { name: "Open the investment report for Halden Systems" })).toHaveAttribute("href", "/today/42");
+    expect(screen.getByRole("link", { name: "Open the investment report for Halden Systems" })).toHaveAttribute("href", "/today/42?view=idea");
     expect(card).toHaveTextContent("AI analyzed");
     expect(card).toHaveTextContent("Recurring software revenue and widening margins.");
     expect(card).toHaveTextContent("HLDN · NASDAQ · USD");
@@ -54,7 +54,7 @@ describe("DiscoverCard", () => {
     expect(card).toHaveTextContent("+2.1%");
     expect(card).toHaveTextContent("As of 2026-10-21");
     expect(card).toHaveTextContent("Added 2 days ago · saved from Today");
-    expect(screen.getByRole("link", { name: "View the report for Halden Systems" })).toHaveAttribute("href", "/today/42");
+    expect(screen.getByRole("link", { name: "View the report for Halden Systems" })).toHaveAttribute("href", "/today/42?view=idea");
   });
 
   it("shows a company no scan has researched without a report link, a reading or a View button", () => {
@@ -144,7 +144,7 @@ describe("DiscoverCard decision chip", () => {
       const { unmount } = render(<ul><DiscoverCard item={item({ report_status })} now={NOW} onRemove={vi.fn()} onEdit={vi.fn()} /></ul>);
       const link = screen.getByRole("link", { name: "View the decision for Halden Systems" });
       expect(link).toHaveTextContent("View decision");
-      expect(link).toHaveAttribute("href", "/today/42");
+      expect(link).toHaveAttribute("href", "/today/42?view=idea");
       unmount();
     }
   });

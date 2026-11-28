@@ -54,7 +54,7 @@ export function OpportunityCard({ rec, earlier = false }: { rec: DiscoveryRecomm
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, minWidth: 0 }}>
         <Box
           component={Link}
-          href={`/today/${rec.id}`}
+          href={`/today/${rec.id}?view=idea`}
           aria-label={`Open research on ${idea.name}`}
           sx={{
             display: "inline-flex",
