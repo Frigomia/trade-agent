@@ -28,6 +28,13 @@ describe("TabBar", () => {
     expect(screen.getByRole("link", { name: /admin/i })).toBeInTheDocument();
   });
 
+  // Its own layer during a page change, so the fading page is not painted over it.
+  it("is named for the page transition", () => {
+    render(<TabBar role="user" />);
+    const bar = screen.getByRole("navigation", { name: "Main" });
+    expect(getComputedStyle(bar).getPropertyValue("view-transition-name")).toBe("tab-bar");
+  });
+
   // The phone bar has no Plan slot: Portfolio stays lit on the plan views.
   it("keeps Portfolio lit on the plan views", () => {
     pathname = "/portfolio/plan";

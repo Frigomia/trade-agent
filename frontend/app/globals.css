@@ -131,3 +131,50 @@ body {
       color 0.2s ease;
   }
 }
+
+/* Page change (app/(shell)/template.tsx): a short crossfade. Clicks still reach the page meanwhile. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: 150ms ease both reverse page-fade;
+}
+
+::view-transition-new(.page-in) {
+  animation: 150ms ease both page-fade;
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The rest of the screen is not animated; its default 250ms fade would only make the change longer. */
+::view-transition-old(root) {
+  animation-duration: 150ms;
+}
+
+/* The tab bar stays still and above the fading page, which would otherwise be painted over it. */
+::view-transition-group(tab-bar) {
+  animation: none;
+  z-index: 1;
+}
+
+::view-transition-old(tab-bar) {
+  display: none;
+}
+
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

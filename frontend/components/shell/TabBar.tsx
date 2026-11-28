@@ -43,6 +43,8 @@ export function TabBar({ role }: { role: Role }) {
         // Above anything that raises itself (a switch thumb, a sticky header) as the page scrolls under.
         zIndex: 10,
         background: "var(--tab-bg)",
+        // Keeps the bar on top during a page change; see globals.css.
+        viewTransitionName: "tab-bar",
       }}
     >
       {tabs.map((tab) => {
