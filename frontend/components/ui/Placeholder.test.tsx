@@ -10,6 +10,6 @@ describe("Placeholder", () => {
     expect(status).toHaveTextContent("Loading…");
     const blocks = status.querySelectorAll('[aria-hidden="true"]');
     expect(blocks).toHaveLength(2);
-    expect(getComputedStyle(blocks[0]).height).toBe("14rem");
+    expect(getComputedStyle(blocks[0]).height).toBe("224px"); // 14rem at the 16px root
   });
 });
