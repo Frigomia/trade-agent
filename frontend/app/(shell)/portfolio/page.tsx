@@ -257,7 +257,7 @@ export default function PortfolioPage() {
       )}
 
       {/* The overview, allocation and holdings blocks, while the portfolio is read. */}
-      {!summary && !summaryError && <Placeholder heights={[{ xs: "26rem", md: "13rem" }, { xs: "30rem", md: "20rem" }, "16rem"]} />}
+      {!summary && !summaryError && <Placeholder heights={[{ xs: "29.75rem", md: "15.75rem" }, { xs: "46.5rem", md: "24.25rem" }, { xs: "27.75rem", md: "21rem" }]} />}
 
       {summary && open.length > 0 && (
         <Box sx={{ display: "grid", gap: 2 }}>

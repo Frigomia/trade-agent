@@ -48,7 +48,9 @@ export default function PreferencesPage() {
     return (
       <Box>
         {HEADER}
-        <Placeholder heights={["7rem", "9rem", "11rem", "12rem"]} sx={{ maxWidth: 760 }} />
+        <Placeholder
+          heights={[{ xs: "9.25rem", md: "8.75rem" }, { xs: "12.75rem", md: "12.25rem" }, "11.875rem", { xs: "21rem", md: "13rem" }]}
+          sx={{ maxWidth: 760 }} />
       </Box>
     );
   }

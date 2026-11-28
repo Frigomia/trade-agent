@@ -44,7 +44,7 @@ function BackRow({ toDiscover = false }: { toDiscover?: boolean }) {
 }
 
 // The report's two blocks while it is read, in the same column as the report itself.
-const LOADING = <Placeholder heights={["14rem", "12rem"]} sx={{ width: "100%", maxWidth: { xs: 480, md: 760 }, mx: { md: "auto" } }} />;
+const LOADING = <Placeholder heights={[{ xs: "4.5rem", md: "15.5rem" }, { xs: "11rem", md: "12rem" }]} sx={{ width: "100%", maxWidth: { xs: 480, md: 760 }, mx: { md: "auto" } }} />;
 
 export default function RecommendationDetailPage() {
   // useSearchParams needs a Suspense boundary for the build.
