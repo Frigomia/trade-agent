@@ -3,7 +3,7 @@ import { Box, type SxProps, type Theme } from "@mui/material";
 /** A block's height in rem, or one per layout. */
 export type BlockHeight = string | { xs: string; md: string };
 
-const visuallyHidden = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
+const visuallyHidden = { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
 
 /**
  * Track blocks that hold the place of content still being read, so the page does not move when it

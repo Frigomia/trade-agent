@@ -12,4 +12,11 @@ describe("Placeholder", () => {
     expect(blocks).toHaveLength(2);
     expect(getComputedStyle(blocks[0]).height).toBe("224px"); // 14rem at the 16px root
   });
+
+  it("keeps the hidden text one pixel in size, so it adds no scrolling", () => {
+    render(<Placeholder heights={["1rem"]} />);
+
+    const text = getComputedStyle(screen.getByText("Loading…"));
+    expect([text.width, text.height]).toEqual(["1px", "1px"]);
+  });
 });
