@@ -43,3 +43,23 @@ A was picked by the owner on 2026-11-28.
 
 Exact block heights, tuned in the browser so the first panels keep their top position and roughly
 their height at 1280 px and 390 px.
+
+## Revision, 2026-11-29: subpages resemble their page
+
+Asked for by the owner after trying the blocks: a subpage's placeholder looks like the page that is
+coming (title, panels, columns, lines), not a few large blocks. Approved 2026-11-29.
+
+- **Pages:** the holdings report and the discovery report (`/today/[id]`), company page, scan
+  results, track record, plan, account, preferences and usage admin. This replaces the blocks of the
+  report page and Preferences. Today and Portfolio stay as they are.
+- **How:** one skeleton per page built from the page's real `Panel`, grid and spacing, with small
+  grey bones in `--track` where text, controls and images go. Still no animation, no MUI `Skeleton`
+  in the new skeletons, announced once as loading, bones hidden from screen readers.
+- **Which report:** links to discovery reports carry `?view=idea`; no mark means a holdings report.
+  The mark only chooses the skeleton. An old, shared or Telegram link to a discovery report shows the
+  holdings shape until the data arrives.
+- **Also fixed on the way:** usage admin shows "Total 0 runs" before the users are read.
+- **Non-goals:** recurring plans, backtests, Connect Claude, the admin user list, and the tabs of
+  the plan page that already have placeholders.
+- **Done means:** at 1280 px and 390 px the panels of each skeleton start within 16 px of the loaded
+  panels and have the same column arrangement. Heights follow the content and may differ.
