@@ -60,6 +60,12 @@ describe("ShellTemplate", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\)[^@]*::view-transition-group\(\*\)/);
   });
 
+  // Fading both at once showed the two pages' text on top of each other.
+  it("removes the old page at once and never fades the new one in from blank", () => {
+    expect(css).toMatch(/::view-transition-old\(\.page-out\) \{\s*display: none;\s*\}/);
+    expect(css).toMatch(/@keyframes page-fade \{\s*from \{\s*opacity: 0\.4;/);
+  });
+
   it("keeps the tab bar on top and still, and ends with the page fade", () => {
     expect(css).toMatch(/::view-transition-group\(tab-bar\) \{[^}]*z-index/);
     expect(css).toMatch(/::view-transition-old\(tab-bar\) \{[^}]*display: none/);

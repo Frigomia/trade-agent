@@ -132,22 +132,24 @@ body {
   }
 }
 
-/* Page change (app/(shell)/template.tsx): a short crossfade. Clicks still reach the page meanwhile. */
+/* Page change (app/(shell)/template.tsx): the new page fades in. Clicks still reach the page meanwhile. */
 ::view-transition {
   pointer-events: none;
 }
 
+/* Fading the old page out as well showed both pages' text on top of each other. */
 ::view-transition-old(.page-out) {
-  animation: 150ms ease both reverse page-fade;
+  display: none;
 }
 
 ::view-transition-new(.page-in) {
-  animation: 150ms ease both page-fade;
+  animation: 150ms ease-out both page-fade;
 }
 
+/* Not from 0: with the old page gone, that would blink the screen empty. */
 @keyframes page-fade {
   from {
-    opacity: 0;
+    opacity: 0.4;
   }
 }
 
