@@ -54,6 +54,7 @@ describe("PreferencesPage", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Preferences" })).toBeInTheDocument();
     expect(loading()).toBeInTheDocument();
+    expect(loading()!.querySelector('[data-shape="preferences"]')).not.toBeNull();
   });
 
   it("drops the placeholder when the preferences cannot be read", async () => {

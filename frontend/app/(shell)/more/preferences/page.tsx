@@ -22,7 +22,7 @@ import {
 import { useAction } from "@/lib/useAction";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Panel } from "@/components/ui/Panel";
-import { Placeholder } from "@/components/ui/Placeholder";
+import { PreferencesSkeleton } from "@/components/skeletons/PreferencesSkeleton";
 import { Pill } from "@/components/ui/Pill";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
@@ -48,9 +48,7 @@ export default function PreferencesPage() {
     return (
       <Box>
         {HEADER}
-        <Placeholder
-          heights={[{ xs: "9.25rem", md: "8.75rem" }, { xs: "12.75rem", md: "12.25rem" }, "11.875rem", { xs: "21rem", md: "13rem" }]}
-          sx={{ maxWidth: 760 }} />
+        <PreferencesSkeleton />
       </Box>
     );
   }
