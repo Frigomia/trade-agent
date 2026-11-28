@@ -131,3 +131,52 @@ body {
       color 0.2s ease;
   }
 }
+
+/* Page change (app/(shell)/template.tsx): the new page fades in. Clicks still reach the page meanwhile. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Fading the old page out as well showed both pages' text on top of each other. */
+::view-transition-old(.page-out) {
+  display: none;
+}
+
+::view-transition-new(.page-in) {
+  animation: 150ms ease-out both page-fade;
+}
+
+/* Not from 0: with the old page gone, that would blink the screen empty. */
+@keyframes page-fade {
+  from {
+    opacity: 0.4;
+  }
+}
+
+/* The rest of the screen is not animated; its default 250ms fade would only make the change longer. */
+::view-transition-old(root) {
+  animation-duration: 150ms;
+}
+
+/* The tab bar stays still and above the fading page, which would otherwise be painted over it. */
+::view-transition-group(tab-bar) {
+  animation: none;
+  z-index: 1;
+}
+
+::view-transition-old(tab-bar) {
+  display: none;
+}
+
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
