@@ -127,12 +127,42 @@ describe("RecommendationDetailPage", () => {
     expect(screen.getAllByText("Gap score").some((el) => el.parentElement?.textContent === "Gap score72 of 100")).toBe(true);
   });
 
+  const loading = () => screen.queryByRole("status", { name: "Loading" });
+
+  it("holds the page with a placeholder until the report arrives", async () => {
+    let answer: (value: RecommendationOut) => void = () => {};
+    apiFetch.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+    renderFresh(<RecommendationDetailPage />);
+    expect(loading()).toBeInTheDocument();
+
+    answer(rec());
+    expect(await screen.findByText("NVDA")).toBeInTheDocument();
+    expect(loading()).not.toBeInTheDocument();
+  });
+
+  it("drops the placeholder when the read fails", async () => {
+    apiFetch.mockImplementation(() => Promise.reject(new FakeApiError(500, "Server trouble")));
+    renderFresh(<RecommendationDetailPage />);
+
+    expect(await screen.findByText("Server trouble")).toBeInTheDocument();
+    expect(loading()).not.toBeInTheDocument();
+  });
+
+  it("keeps the placeholder while a superseded report opens its successor", async () => {
+    apiFetch.mockImplementation(() => Promise.resolve(rec({ status: "SUPERSEDED", successor_id: 2 })));
+    renderFresh(<RecommendationDetailPage />);
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/today/2?from=superseded"));
+    expect(loading()).toBeInTheDocument();
+  });
+
   it("never calls the API for a non-numeric id", () => {
     routeId = "..%2F..%2Fadmin%2Fusers";
     renderFresh(<RecommendationDetailPage />);
 
     expect(screen.getByText("Recommendation not found.")).toBeInTheDocument();
     expect(apiFetch).not.toHaveBeenCalled();
+    expect(loading()).not.toBeInTheDocument();
   });
 
   it("shows the structured evidence and web opinion, without repeating the raw reasoning", async () => {

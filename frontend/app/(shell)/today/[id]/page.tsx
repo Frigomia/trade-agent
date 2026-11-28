@@ -13,6 +13,7 @@ import { PendingPill } from "@/components/recommendations/PendingPill";
 import { ActionChip, ChangePill } from "@/components/recommendations/RecommendationCard";
 import { Amount } from "@/components/portfolio/Amount";
 import { Panel } from "@/components/ui/Panel";
+import { Placeholder } from "@/components/ui/Placeholder";
 import { AskAboutThis } from "@/components/recommendations/AskAboutThis";
 import { DecisionActions } from "@/components/recommendations/DecisionActions";
 import { EvidenceDetail } from "@/components/recommendations/EvidencePanel";
@@ -42,10 +43,20 @@ function BackRow({ toDiscover = false }: { toDiscover?: boolean }) {
   );
 }
 
+// The report's two blocks while it is read, in the same column as the report itself.
+const LOADING = <Placeholder heights={["14rem", "12rem"]} sx={{ width: "100%", maxWidth: { xs: 480, md: 760 }, mx: { md: "auto" } }} />;
+
 export default function RecommendationDetailPage() {
   // useSearchParams needs a Suspense boundary for the build.
   return (
-    <Suspense fallback={<BackRow />}>
+    <Suspense
+      fallback={
+        <>
+          <BackRow />
+          {LOADING}
+        </>
+      }
+    >
       <RecommendationDetail />
     </Suspense>
   );
@@ -116,7 +127,7 @@ function RecommendationDetail() {
     }
 
     if (!recommendation || successorId !== null) {
-      return null; // loading, or on the way to the newer analysis
+      return LOADING; // or on the way to the newer analysis
     }
 
     if (reopened) {
