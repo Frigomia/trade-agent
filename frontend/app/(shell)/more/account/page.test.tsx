@@ -14,7 +14,8 @@ vi.mock("@/components/account/ChangePasswordForm", () => ({ ChangePasswordForm: 
 vi.mock("@/components/account/DataActions", () => ({ DataActions: ({ email }: { email: string }) => `data-actions:${email}` }));
 
 vi.mock("@/components/account/ClaudeKeyPanel", () => ({ ClaudeKeyPanel: () => "claude-key-panel" }));
-vi.mock("@/components/account/TelegramPanel", () => ({ TelegramPanel: () => <div>telegram-panel</div> }));
+
+vi.mock("@/components/account/TelegramPanel", () => ({ TelegramPanel: () => <div>telegram-panel</div> }));
 
 import AccountPage from "./page";
 
@@ -77,5 +78,31 @@ describe("AccountPage", () => {
     renderFresh();
     await screen.findByText(/could not load your account/i);
     expect(screen.queryByText(/data-actions/)).not.toBeInTheDocument();
+  });
+  it("loads with a skeleton of the page", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    renderFresh();
+
+    expect(screen.getByRole("heading", { level: 1, name: "Account" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading" }).querySelector('[data-shape="account"]')).not.toBeNull();
+  });
+
+  it("drops the skeleton when the read fails", async () => {
+    apiFetch.mockImplementation(async () => { throw new Error("down"); });
+    renderFresh();
+
+    expect(await screen.findByText("Could not load your account.")).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
+  });
+});
+
+describe("AccountPage without an email", () => {
+  it("stops showing the skeleton once the account is read", async () => {
+    apiFetch.mockImplementation(async (path: string) =>
+      path === "/me" ? { email: "", role: "user", status: "active" } : { analysis_runs: { used: 0, limit: 1 }, chat_messages: { used: 0, limit: 1 } },
+    );
+    renderFresh();
+
+    await waitFor(() => expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument());
   });
 });

@@ -22,6 +22,7 @@ import {
 import { useAction } from "@/lib/useAction";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Panel } from "@/components/ui/Panel";
+import { PreferencesSkeleton } from "@/components/skeletons/PreferencesSkeleton";
 import { Pill } from "@/components/ui/Pill";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
@@ -32,10 +33,25 @@ const WIDE = { width: "100%", "& > *": { flex: 1 }, "& button": { textTransform:
 
 const amountText = (p: Preferences) => (p.monthly_contribution === null ? "" : String(p.monthly_contribution));
 
+// The same title row while the saved values are read and once they are on screen.
+const HEADER = (
+  <PageHeader
+    title="Preferences"
+    subtitle="Preferences shape the explanations and the web second opinion. They never change the score or the call."
+  />
+);
+
 export default function PreferencesPage() {
   const { data, error, mutate } = useSWR<Preferences>("/preferences", apiFetch);
   if (error) return <Alert severity="error">Could not load your preferences.</Alert>;
-  if (!data) return null;
+  if (!data) {
+    return (
+      <Box>
+        {HEADER}
+        <PreferencesSkeleton />
+      </Box>
+    );
+  }
   return <PreferencesForm initial={data} onSaved={() => mutate()} />;
 }
 
@@ -99,10 +115,7 @@ function PreferencesForm({ initial, onSaved }: { initial: Preferences; onSaved: 
 
   return (
     <Box>
-      <PageHeader
-        title="Preferences"
-        subtitle="Preferences shape the explanations and the web second opinion. They never change the score or the call."
-      />
+      {HEADER}
 
       <Box sx={{ maxWidth: 760, display: "grid", gap: 2 }}>
         <Section title="Risk tolerance" hint="How bold explanations may be about position size.">

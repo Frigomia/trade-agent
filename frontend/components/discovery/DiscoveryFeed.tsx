@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 import type { DiscoveryIdeas, DiscoveryJob } from "@/lib/api/discovery-types";
 import { commonQuoteDay, isEarlier, runsExhausted, splitIdeas } from "@/lib/discovery";
 import type { UsageDetail } from "@/lib/usage";
+import { DiscoverySkeleton } from "@/components/skeletons/DiscoverySkeleton";
 import { OpportunityCard } from "./OpportunityCard";
 import { ScanBar } from "./ScanBar";
 import { FirstScan, NoOpportunity, ScanFailed, ScanRunning } from "./ScanStates";
@@ -45,10 +46,16 @@ export function DiscoveryFeed({ ideas, loadError, job, running, startError, prog
   const extra = showAll ? recs.filter((r) => r.idea).slice(1 + others.length) : [];
   const asOf = commonQuoteDay([...others, ...extra]);
   const failed = !running && job?.status === "FAILED";
+  // The saved ideas are not read yet and no scan is known: the scan bar would say "No scan yet".
+  const loading = !ideas && !loadError && !running && !job;
 
   return (
     <Box component="section" aria-label="Discovery" sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 2, mt: 2 }}>
-      <ScanBar scan={scan} job={job} running={running} usage={usage} locked={locked} now={now} onRun={onRun} />
+      {loading ? (
+        <DiscoverySkeleton />
+      ) : (
+        <ScanBar scan={scan} job={job} running={running} usage={usage} locked={locked} now={now} onRun={onRun} />
+      )}
       {loadError ? <Alert severity="error">Your saved ideas are unavailable right now.</Alert> : null}
       {startError && <Alert severity="error">{startError}</Alert>}
       {!running && researchWarnings.map((warning) => (

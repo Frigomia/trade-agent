@@ -7,6 +7,7 @@ import { Alert, Box, Button, Typography } from "@mui/material";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Panel } from "@/components/ui/Panel";
+import { ScanResultsSkeleton } from "@/components/skeletons/ScanResultsSkeleton";
 import { ScanResults } from "@/components/discovery/ScanResults";
 import { apiFetch } from "@/lib/api/client";
 import type { DiscoveryIdeas } from "@/lib/api/discovery-types";
@@ -35,11 +36,7 @@ export default function ScanResultsPage() {
           Could not load the scan results.
         </Alert>
       )}
-      {!data && !error && (
-        <Typography role="status" sx={{ fontSize: "0.8125rem", color: "var(--muted)" }}>
-          Loading the scan results…
-        </Typography>
-      )}
+      {!data && !error && <ScanResultsSkeleton />}
       {data && !scan && (
         <Panel sx={{ p: "34px 20px", display: "grid", justifyItems: "center", textAlign: "center", gap: 1 }}>
           <Box aria-hidden sx={{ width: 48, height: 48, borderRadius: "50%", display: "grid", placeItems: "center", bgcolor: "var(--accent-wash)", color: "var(--accent)" }}>

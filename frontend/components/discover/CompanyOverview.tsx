@@ -6,6 +6,7 @@ import useSWR, { mutate as mutateKey } from "swr";
 import { Alert, Box, Button, Skeleton, Typography } from "@mui/material";
 import { Panel } from "@/components/ui/Panel";
 import { Logo } from "@/components/ui/Logo";
+import { CompanySkeleton } from "@/components/skeletons/CompanySkeleton";
 import { SectorIcon } from "@/components/ui/SectorIcon";
 import { PriceChart } from "@/components/workbench/PriceChart";
 import { StatusPill } from "@/components/discover/DiscoverCard";
@@ -35,7 +36,7 @@ export function CompanyOverview({ ticker }: { ticker: string }) {
   const history = useSWR<PriceHistory>(data ? `${base}/history?range=${range}` : null, apiFetch, { shouldRetryOnError: false, revalidateOnFocus: false });
   const back = <Button component={Link} href="/discover" sx={{ justifySelf: "start", minHeight: 44 }}>Back to Discover</Button>;
   if (error) return <Box sx={{ display: "grid", gap: 2 }}>{back}<Alert severity="error">{error instanceof ApiError && error.status === 404 ? "This company is no longer in your Discover list." : "The company overview could not be loaded."}</Alert><Button onClick={() => void mutate()}>Try again</Button></Box>;
-  if (!data) return <Box aria-busy="true" sx={{ display: "grid", gap: 2 }}>{back}<Skeleton variant="rounded" height={320} /></Box>;
+  if (!data) return <Box sx={{ display: "grid", gap: 3, minWidth: 0 }}>{back}<CompanySkeleton /></Box>;
   const item = data.company;
   const name = nameOf(item);
   return (
@@ -58,7 +59,7 @@ export function CompanyOverview({ ticker }: { ticker: string }) {
           {item.analysis?.charge_state === "pending" && <Typography sx={muted}>Usage settlement is pending. Wait for confirmation before retrying.</Typography>}
           {item.analysis?.charge_state === "refunded" && <Typography sx={muted}>No monthly run is charged for this attempt.</Typography>}
           {item.analysis?.status === "no_opportunity" && <Typography sx={muted}>Research completed: no opportunity. This saved conclusion remains available here.</Typography>}
-          {item.report_id !== null && <Button component={Link} href={`/today/${item.report_id}`} variant="contained">View report</Button>}
+          {item.report_id !== null && <Button component={Link} href={`/today/${item.report_id}?view=idea`} variant="contained">View report</Button>}
           <ResearchAction item={item} details />
           <Typography sx={muted}>Research is for human review. Nothing is sent to a broker.</Typography>
         </Panel>

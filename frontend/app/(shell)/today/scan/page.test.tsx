@@ -62,5 +62,13 @@ describe("ScanResultsPage", () => {
     renderPage();
 
     expect(await screen.findByText("Could not load the scan results.")).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
+  });
+
+  it("loads with a skeleton of the scan results", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    renderPage();
+
+    expect(screen.getByRole("status", { name: "Loading" }).querySelector('[data-shape="scan-results"]')).not.toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import { apiFetch } from "@/lib/api/client";
 import type { LimitDefaults } from "@/lib/api/admin-types";
 import { Panel } from "@/components/ui/Panel";
+import { Bone } from "@/components/ui/Placeholder";
 import { useAction } from "@/lib/useAction";
 
 const MAX_LIMIT = 2_147_483_647;
@@ -28,6 +29,14 @@ export function DefaultLimitsPanel({ onSaved }: { onSaved: () => void }) {
         </Typography>
       </Box>
       {loadError && <Alert severity="error">Could not load the default limits.</Alert>}
+      {/* The two fields and their button, while the limits are read. */}
+      {!data && !loadError && (
+        <Box aria-hidden="true" data-shape="default-limits" sx={{ display: "grid", gap: 1.5 }}>
+          <Bone h="2.5rem" r="14px" />
+          <Bone h="2.5rem" r="14px" />
+          <Bone w="8rem" h="2.25rem" />
+        </Box>
+      )}
       {data && (
         <DefaultLimitsForm
           key={`${data.analysis_limit}/${data.chat_limit}`}

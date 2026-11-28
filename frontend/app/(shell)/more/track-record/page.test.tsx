@@ -29,7 +29,10 @@ function rec(id: number, action: RecommendationOut["action"], ret: number | null
 }
 
 describe("TrackRecordPage", () => {
-  beforeEach(() => apiFetch.mockReset());
+  // A block body: a returned mock would be run by Vitest as the teardown.
+  beforeEach(() => {
+    apiFetch.mockReset();
+  });
 
   it("shows the private note beside a dismissed decision", async () => {
     apiFetch.mockImplementation(async (path: string) => path === "/analysis/recommendations"
@@ -210,5 +213,20 @@ describe("TrackRecordPage", () => {
     });
     renderFresh();
     expect(await screen.findByText(/could not load your track record/i)).toBeInTheDocument();
+  });
+  it("loads with a skeleton of the page", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    renderFresh();
+
+    expect(screen.getByRole("heading", { level: 1, name: "Track record" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading" }).querySelector('[data-shape="track-record"]')).not.toBeNull();
+  });
+
+  it("drops the skeleton when the read fails", async () => {
+    apiFetch.mockImplementation(async () => { throw new Error("down"); });
+    renderFresh();
+
+    expect(await screen.findByText("Could not load your track record.")).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
   });
 });

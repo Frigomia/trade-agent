@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { ActionChip } from "@/components/recommendations/RecommendationCard";
 import { Bar } from "@/components/ui/Bar";
 import { Panel } from "@/components/ui/Panel";
+import { TrackRecordSkeleton } from "@/components/skeletons/TrackRecordSkeleton";
 import { TrackRecordEmpty } from "@/components/recommendations/TrackRecordEmpty";
 
 const VERDICT_WORD: Record<Verdict, string> = {
@@ -65,6 +66,8 @@ export default function TrackRecordPage() {
       <PageHeader title="Track record" subtitle="How past calls looked 20 trading days later" />
 
       {error && <Alert severity="error">Could not load your track record.</Alert>}
+
+      {!data && !error && <TrackRecordSkeleton />}
 
       {summary && summary.rows.length === 0 && <TrackRecordEmpty />}
 

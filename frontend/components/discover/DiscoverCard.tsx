@@ -129,7 +129,7 @@ export function DiscoverCard({ item, now, onRemove, onEdit }: { item: DiscoverIt
   // The first action opens a saved result or explicitly starts company research.
   const hasReport = analyzed && item.report_id !== null;
   const overview = `/discover/company/${encodeURIComponent(item.ticker)}`;
-  const report = `/today/${item.report_id}`;
+  const report = `/today/${item.report_id}?view=idea`;
   return (
     <Panel
       component="li"

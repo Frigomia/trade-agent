@@ -609,3 +609,22 @@ describe("Plan page", () => {
     expect(await screen.findByRole("button", { name: "Make plan" })).toBeInTheDocument();
   });
 });
+
+describe("PlanPage while loading", () => {
+  it("shows the plan skeleton until the portfolio is read", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    renderFresh();
+
+    expect(document.querySelector('[data-shape="plan"]')).not.toBeNull();
+  });
+
+  it("drops the skeleton when the portfolio cannot be read", async () => {
+    apiFetch.mockImplementation(async () => {
+      throw new Error("down");
+    });
+    renderFresh();
+
+    expect(await screen.findByText("Could not load your portfolio.")).toBeInTheDocument();
+    expect(document.querySelector('[data-shape="plan"]')).toBeNull();
+  });
+});

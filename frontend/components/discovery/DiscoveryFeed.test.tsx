@@ -160,7 +160,7 @@ describe("DiscoveryFeed", () => {
     expect(top).toHaveTextContent("High confidence");
     expect(top).toHaveTextContent("Medium risk");
     expect(top).toHaveTextContent("United States");
-    expect(screen.getByRole("link", { name: "Open the full analysis of Halden Systems" })).toHaveAttribute("href", "/today/1");
+    expect(screen.getByRole("link", { name: "Open the full analysis of Halden Systems" })).toHaveAttribute("href", "/today/1?view=idea");
     expect(screen.getByRole("article", { name: "Brevik Medical" })).toBeInTheDocument();
     expect(screen.queryByText("Run your first scan")).not.toBeInTheDocument();
   });
@@ -472,3 +472,29 @@ it("has no scan results link before the first scan", async () => {
   expect(await screen.findByText("Run your first scan")).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: /scan results/i })).not.toBeInTheDocument();
 });
+
+const loading = () => screen.queryByRole("status", { name: "Loading" });
+
+it("shows a placeholder, not 'No scan yet', before the saved ideas arrive", () => {
+  renderFeed(undefined);
+
+  expect(loading()).toBeInTheDocument();
+  expect(loading()!.querySelector('[data-shape="discovery"]')).not.toBeNull();
+  expect(screen.queryByText("No scan yet")).not.toBeInTheDocument();
+});
+
+it("shows the scan bar instead of a placeholder when the ideas cannot be read", () => {
+  renderFeed(undefined, { loadError: new Error("down") });
+
+  expect(screen.getByText("Your saved ideas are unavailable right now.")).toBeInTheDocument();
+  expect(screen.getByText("No scan yet")).toBeInTheDocument();
+  expect(loading()).not.toBeInTheDocument();
+});
+
+it("shows a running scan instead of a placeholder", () => {
+  renderFeed(undefined, { running: true });
+
+  expect(screen.getByText("Scanning now")).toBeInTheDocument();
+  expect(loading()).not.toBeInTheDocument();
+});
+

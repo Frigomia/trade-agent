@@ -118,6 +118,31 @@ describe("PortfolioPage", () => {
     });
   });
 
+  const loading = () => screen.queryByRole("status", { name: "Loading" });
+
+  it("holds the overview, allocation and holdings with a placeholder while they load", () => {
+    handlers["GET /portfolio/summary"] = () => new Promise(() => {});
+    renderFresh();
+
+    expect(screen.getByRole("heading", { level: 1, name: "Portfolio" })).toBeInTheDocument();
+    expect(loading()!.querySelector('[data-shape="portfolio"]')).not.toBeNull();
+  });
+
+  it("replaces the placeholder with the holdings", async () => {
+    renderFresh();
+
+    expect(await screen.findByText("Apple Inc.")).toBeInTheDocument();
+    expect(loading()).not.toBeInTheDocument();
+  });
+
+  it("drops the placeholder when the portfolio cannot be read", async () => {
+    handlers["GET /portfolio/summary"] = () => { throw new Error("down"); };
+    renderFresh();
+
+    expect(await screen.findByText("Could not load your portfolio.")).toBeInTheDocument();
+    expect(loading()).not.toBeInTheDocument();
+  });
+
   it("shows the totals, the mixed-currency note, and only open holdings", async () => {
     renderFresh();
 

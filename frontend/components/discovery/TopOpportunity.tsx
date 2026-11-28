@@ -92,7 +92,7 @@ export function TopOpportunity({ rec, earlier = false }: { rec: DiscoveryRecomme
         <Box sx={{ gridArea: "go", display: "flex", flexDirection: { xs: "row", md: "column" }, alignItems: "center", gap: { xs: 1.25, md: 0.75 } }}>
           <Box
             component={Link}
-            href={`/today/${rec.id}`}
+            href={`/today/${rec.id}?view=idea`}
             aria-label={`Open the full analysis of ${idea.name}`}
             sx={{
               width: { xs: 48, md: 56 },

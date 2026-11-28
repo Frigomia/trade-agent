@@ -13,6 +13,7 @@ import { PendingPill } from "@/components/recommendations/PendingPill";
 import { ActionChip, ChangePill } from "@/components/recommendations/RecommendationCard";
 import { Amount } from "@/components/portfolio/Amount";
 import { Panel } from "@/components/ui/Panel";
+import { HoldingsReportSkeleton, IdeaReportSkeleton } from "@/components/skeletons/ReportSkeleton";
 import { AskAboutThis } from "@/components/recommendations/AskAboutThis";
 import { DecisionActions } from "@/components/recommendations/DecisionActions";
 import { EvidenceDetail } from "@/components/recommendations/EvidencePanel";
@@ -57,13 +58,16 @@ function validSuccessor(rec: RecommendationOut | undefined): number | null {
   return typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
-/** A superseded idea opens its replacement. */
-function openSuccessor(router: ReturnType<typeof useRouter>, successorId: number) {
-  router.replace(`/today/${successorId}?from=superseded`);
+/** A superseded idea opens its replacement, keeping the mark that says which kind of report to expect. */
+function openSuccessor(router: ReturnType<typeof useRouter>, successorId: number, isIdea: boolean) {
+  router.replace(`/today/${successorId}?from=superseded${isIdea ? "&view=idea" : ""}`);
 }
 
 function RecommendationDetail() {
-  const fromSuperseded = useSearchParams().get("from") === "superseded";
+  const search = useSearchParams();
+  const fromSuperseded = search.get("from") === "superseded";
+  // Set by links to discovery reports. It only chooses the loading skeleton: the data decides the page.
+  const expectsIdea = search.get("view") === "idea";
   const isDesktop = useMediaQuery(useTheme().breakpoints.up("md"));
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -97,8 +101,8 @@ function RecommendationDetail() {
   };
   const successorId = validSuccessor(recommendation);
   useEffect(() => {
-    if (successorId !== null) openSuccessor(router, successorId);
-  }, [router, successorId]);
+    if (successorId !== null) openSuccessor(router, successorId, expectsIdea);
+  }, [router, successorId, expectsIdea]);
 
   const decided = recommendation?.status === "APPROVED" || recommendation?.status === "REJECTED";
   const reopened = !!recommendation?.idea && ((decided && !decidedHere) || (recommendation.status === "SUPERSEDED" && !!recommendation.withdrawal));
@@ -116,7 +120,7 @@ function RecommendationDetail() {
     }
 
     if (!recommendation || successorId !== null) {
-      return null; // loading, or on the way to the newer analysis
+      return expectsIdea ? <IdeaReportSkeleton /> : <HoldingsReportSkeleton />; // or on the way to the newer analysis
     }
 
     if (reopened) {
