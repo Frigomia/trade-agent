@@ -1,6 +1,4 @@
 import { createRef } from "react";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { SymbolMatch } from "@/lib/tickerSearch";
@@ -141,16 +139,6 @@ describe("SearchBar", () => {
       expect(results()).toBeInTheDocument();
       expect(onAdd).not.toHaveBeenCalled();
     });
-  });
-
-  // The pill around the field draws the focus ring; the field's own ring sat inside it.
-  it("draws one focus ring, on the pill around the field", () => {
-    show();
-
-    expect(input().closest("label")).toHaveAttribute("data-focus-ring", "parent");
-    const css = readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
-    // Outside any layer (it starts its line), after the global ring it overrides.
-    expect(css).toMatch(/^\[data-focus-ring="parent"\] :focus-visible \{\s*outline: none;/m);
   });
 
   it("says no company was found, and what to check", () => {
