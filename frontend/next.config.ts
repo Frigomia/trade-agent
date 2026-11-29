@@ -3,6 +3,9 @@ import { buildSecurityHeaders } from "./lib/securityHeaders";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
   async headers() {
     return [
       {
