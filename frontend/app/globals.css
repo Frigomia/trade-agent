@@ -124,6 +124,12 @@ body {
   outline-offset: 2px;
 }
 
+/* A wrapper that draws the ring itself: no second one around the field inside it. Unlayered, like the
+   rule above, which a component's own (layered) style cannot override. */
+[data-focus-ring="parent"] :focus-visible {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   body {
     transition:
