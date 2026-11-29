@@ -145,9 +145,9 @@ export default function DiscoverPage() {
                 }
               />
             ) : (
-              <Box component="ul" aria-label="Companies" sx={{ m: 0, p: 0, display: "grid", gap: 1.5 }}>
+              <Box component="ul" aria-label="Companies" sx={{ m: 0, p: 0, display: "grid" }}>
                 {shown.map((item) => (
-                  <DiscoverCard key={item.ticker} item={item} now={now} onRemove={() => list.remove(item)} onEdit={() => setEditingTicker(item.ticker)} />
+                  <DiscoverCard key={item.ticker} item={item} now={now} motion={list.motionOf(item.ticker)} onRemove={() => list.remove(item)} onEdit={() => setEditingTicker(item.ticker)} />
                 ))}
               </Box>
             )}
