@@ -48,3 +48,27 @@ describe.each([
     expect(() => render(<MuiThemeProvider theme={theme}>{renderChild()}</MuiThemeProvider>)).not.toThrow();
   });
 });
+
+// The input has no ring of its own, so the box around it must show focus even under the pointer.
+describe("buildMuiTheme field focus", () => {
+  it("keeps the focus border over the hover border, and the error border over both", () => {
+    const theme = buildMuiTheme("light", LIGHT_STATUS_COLORS);
+    const rules = Object.keys(theme.components!.MuiOutlinedInput!.styleOverrides!.root as object);
+    // The three rules have the same weight in CSS, so the later one wins.
+    const at = (rule: string) => rules.indexOf(`${rule} .MuiOutlinedInput-notchedOutline`);
+
+    expect(at("&:hover")).toBeGreaterThanOrEqual(0);
+    expect(at("&.Mui-focused")).toBeGreaterThan(at("&:hover"));
+    expect(at("&.Mui-error")).toBeGreaterThan(at("&.Mui-focused"));
+  });
+});
+
+// With no ring on the input, a focused invalid field would otherwise look the same as an unfocused one.
+describe("buildMuiTheme invalid field focus", () => {
+  it("rings the box of a focused invalid field", () => {
+    const theme = buildMuiTheme("light", LIGHT_STATUS_COLORS);
+    const root = theme.components!.MuiOutlinedInput!.styleOverrides!.root as Record<string, unknown>;
+
+    expect(root["&.Mui-error.Mui-focused"]).toEqual({ outline: "2px solid var(--focus)", outlineOffset: 2 });
+  });
+});

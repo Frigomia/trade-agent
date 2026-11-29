@@ -152,10 +152,13 @@ export function buildMuiTheme(mode: "light" | "dark", statusColors: StatusColors
             borderRadius: 13,
             backgroundColor: "var(--field)",
             fontSize: "0.9375rem",
-            ...fieldFocus,
             "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "var(--line2)" },
+            // After hover: the focus border is the field's ring and must show under the pointer too.
+            ...fieldFocus,
             "&.Mui-error": { boxShadow: "0 0 0 3px var(--down-bg)" },
             "&.Mui-error .MuiOutlinedInput-notchedOutline": { borderColor: "var(--down)" },
+            // The red border replaces the focus border, so a focused invalid field gets a ring of its own.
+            "&.Mui-error.Mui-focused": { outline: "2px solid var(--focus)", outlineOffset: 2 },
             "&.Mui-disabled": { backgroundColor: "var(--track)", color: "var(--muted)" },
           },
           input: { padding: "12px 14px" },
