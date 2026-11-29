@@ -180,3 +180,71 @@ body {
     animation-delay: 0s !important;
   }
 }
+
+/* Discover cards (components/discover/DiscoverCard.tsx): an added one opens and is tinted for a moment,
+   a removed one closes; the cards around it slide. */
+[data-card-row] {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+[data-card-row] > div {
+  min-height: 0;
+}
+
+/* ponytail: this also clips the card's soft shadow while the motion lasts. */
+[data-motion] > div {
+  overflow: hidden;
+}
+
+[data-motion="arriving"] {
+  animation: 250ms ease-out card-in;
+}
+
+[data-motion="arriving"] [data-card] {
+  animation: 1.2s ease-out card-tint;
+}
+
+[data-motion="leaving"] {
+  pointer-events: none;
+  animation: 220ms ease-in-out forwards card-out;
+}
+
+@keyframes card-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes card-out {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes card-tint {
+  from,
+  40% {
+    background-color: var(--accent-wash);
+  }
+}
+
+@keyframes card-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Discover cards, less motion: nothing moves; an added card is still tinted and a removed one fades. */
+@media (prefers-reduced-motion: reduce) {
+  [data-motion="arriving"] {
+    animation: none;
+  }
+
+  [data-motion="leaving"] {
+    animation: 220ms ease forwards card-fade;
+  }
+}
+

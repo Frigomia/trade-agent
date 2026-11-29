@@ -19,7 +19,7 @@ const { FakeApiError } = vi.hoisted(() => {
 vi.mock("@/lib/api/client", () => ({ apiFetch: (...args: unknown[]) => apiFetch(...args), ApiError: FakeApiError }));
 
 import DiscoverPage from "./page";
-import { UNDO_MS } from "@/lib/useDiscoverList";
+import { ARRIVAL_MS, EXIT_MS, UNDO_MS } from "@/lib/useDiscoverList";
 
 const item = (ticker: string, over: Partial<DiscoverItem> = {}): DiscoverItem => ({
   ticker,
@@ -253,18 +253,99 @@ describe("DiscoverPage", () => {
     });
   });
 
+  describe("card motion", () => {
+    const search = "Search a company by name or ticker";
+    const rowOf = (name: string) => screen.getByText(name, { selector: "a" }).closest("li")!;
+    const pass = (ms: number) => act(async () => void vi.advanceTimersByTime(ms));
+    const KESTREL = item("KSTR", { name: "Kestrel Systems", added_at: "2026-10-22T08:00:00" });
+
+    it("leaves the cards still on first load", async () => {
+      renderPage();
+      await screen.findByText("Halden Systems");
+
+      expect(rowOf("Halden Systems")).not.toHaveAttribute("data-motion");
+    });
+
+    it("brings an added company in, then lets it rest", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      let list = LIST;
+      handlers["GET /discover"] = () => list;
+      handlers["GET /market/search?q=kes"] = () => [{ symbol: "kstr", name: "Kestrel Systems", type: "STOCK", exchange: "NYSE" }];
+      handlers["POST /discover"] = () => {
+        list = { ...LIST, items: [...LIST.items, KESTREL] };
+        return { id: 1 };
+      };
+      renderPage();
+      await screen.findByText("Halden Systems");
+
+      fireEvent.change(screen.getByRole("textbox", { name: search }), { target: { value: "kes" } });
+      fireEvent.click(await screen.findByRole("button", { name: "Add Kestrel Systems to Discover" }));
+
+      await screen.findByText("Kestrel Systems", { selector: "a" });
+      expect(rowOf("Kestrel Systems")).toHaveAttribute("data-motion", "arriving");
+      expect(rowOf("Halden Systems")).not.toHaveAttribute("data-motion");
+      await pass(ARRIVAL_MS + 50);
+      expect(rowOf("Kestrel Systems")).not.toHaveAttribute("data-motion");
+    });
+
+    it("keeps a removed card on screen while it leaves, then takes it away", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      renderPage();
+      await screen.findByText("Halden Systems");
+
+      fireEvent.click(screen.getByRole("button", { name: "Remove Halden Systems from Discover" }));
+
+      expect(rowOf("Halden Systems")).toHaveAttribute("data-motion", "leaving");
+      // Out of reach of the keyboard and screen readers while it closes.
+      expect(rowOf("Halden Systems")).toHaveAttribute("inert");
+      await pass(EXIT_MS + 50);
+      expect(screen.queryByText("Halden Systems")).not.toBeInTheDocument();
+    });
+
+    it("brings the card back in when Undo restores it, even before it has left", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      renderPage();
+      await screen.findByText("Halden Systems");
+      fireEvent.click(screen.getByRole("button", { name: "Remove Halden Systems from Discover" }));
+
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+      expect(rowOf("Halden Systems")).toHaveAttribute("data-motion", "arriving");
+      expect(rowOf("Halden Systems")).not.toHaveAttribute("inert");
+      await pass(ARRIVAL_MS + 50);
+      expect(rowOf("Halden Systems")).not.toHaveAttribute("data-motion");
+    });
+
+    it("gives a card removed again its whole exit", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      renderPage();
+      await screen.findByText("Halden Systems");
+      const remove = () => fireEvent.click(screen.getByRole("button", { name: "Remove Halden Systems from Discover" }));
+      remove();
+      await pass(EXIT_MS - 100);
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      remove();
+
+      await pass(150); // past the first removal's timer, not the second's
+
+      expect(rowOf("Halden Systems")).toHaveAttribute("data-motion", "leaving");
+      // Out of reach of the keyboard and screen readers while it closes.
+      expect(rowOf("Halden Systems")).toHaveAttribute("inert");
+    });
+  });
+
   describe("removing", () => {
     const removeHalden = () => fireEvent.click(screen.getByRole("button", { name: "Remove Halden Systems from Discover" }));
 
-    it("hides the company at once and offers Undo, without sending anything yet", async () => {
+    it("hides the company after its exit and offers Undo at once, without sending anything yet", async () => {
       renderPage();
       await screen.findByText("Halden Systems");
 
       removeHalden();
 
-      expect(screen.queryByText("Halden Systems")).not.toBeInTheDocument();
       expect(screen.getByRole("status")).toHaveTextContent("Removed Halden Systems from Discover. It only leaves this list.");
       expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByText("Halden Systems")).not.toBeInTheDocument());
       expect(count("DELETE /portfolio/watchlist/HLDN")).toBe(0);
     });
 
@@ -333,7 +414,7 @@ describe("DiscoverPage", () => {
 
       removeHalden();
       fireEvent.click(screen.getByRole("button", { name: "Remove Norvik Cloud from Discover" }));
-      expect(names()).toEqual(["Pellman Stores"]);
+      await waitFor(() => expect(names()).toEqual(["Pellman Stores"])); // once both have left
       fireEvent.click(screen.getByRole("button", { name: "Undo" }));
 
       expect(names()).toEqual(["Pellman Stores", "Norvik Cloud"]);

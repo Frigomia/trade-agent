@@ -6,6 +6,7 @@ import { Logo } from "@/components/ui/Logo";
 import { ResearchAction } from "./ResearchAction";
 import { Panel } from "@/components/ui/Panel";
 import type { DiscoverItem } from "@/lib/api/discover-types";
+import type { CardMotion } from "@/lib/useDiscoverList";
 import { addedText, decisionChip, isAnalyzed, metaText, nameOf, priceText, targetsText, viewLabel, type DecisionChip } from "@/lib/discoverList";
 
 const muted = { fontSize: "0.75rem", color: "var(--muted)" } as const;
@@ -120,7 +121,7 @@ function PriceBlock({ item }: { item: DiscoverItem }) {
  * report when there is one, edit its target and price range, or remove it from the list (which only
  * leaves the list).
  */
-export function DiscoverCard({ item, now, onRemove, onEdit }: { item: DiscoverItem; now: number; onRemove: () => void; onEdit: () => void }) {
+export function DiscoverCard({ item, now, onRemove, onEdit, motion }: { item: DiscoverItem; now: number; onRemove: () => void; onEdit: () => void; motion?: CardMotion }) {
   const name = nameOf(item);
   const targets = targetsText(item);
   const analyzed = isAnalyzed(item);
@@ -131,68 +132,74 @@ export function DiscoverCard({ item, now, onRemove, onEdit }: { item: DiscoverIt
   const overview = `/discover/company/${encodeURIComponent(item.ticker)}`;
   const report = `/today/${item.report_id}?view=idea`;
   return (
-    <Panel
-      component="li"
-      sx={{
-        listStyle: "none",
-        p: { xs: "16px", md: "16px 20px" },
-        display: "grid",
-        // A phone stacks three rows: who it is, the price on one line, the actions. From md they sit side by side.
-        gridTemplateColumns: { xs: "auto minmax(0, 1fr)", md: "auto minmax(0, 1fr) 150px auto" },
-        columnGap: { xs: "14px", md: 2 },
-        rowGap: { xs: 1.5, md: 0 },
-        alignItems: { xs: "start", md: "center" },
-      }}
-    >
-      <Box sx={{ alignSelf: "start" }}>
-        <Logo ticker={item.ticker} name={name} size={48} />
-      </Box>
-      <Box sx={{ minWidth: 0, display: "grid", gap: 0.5 }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-          {hasReport ? (
-            <Box component={Link} href={report} aria-label={`Open the investment report for ${name}`} sx={{ fontWeight: 650, fontSize: "1rem", color: "var(--text)", textDecoration: "none", overflowWrap: "anywhere", "&:hover": { textDecoration: "underline" } }}>
-              {name}
+    // The row opens and closes (globals.css). The space between cards is inside it, so it closes too.
+    <Box component="li" data-card-row="" data-motion={motion} inert={motion === "leaving"} sx={{ listStyle: "none", "&:last-of-type > div > div": { pb: 0 } }}>
+      <div>
+        <Box sx={{ pb: 1.5 }}>
+          <Panel
+            data-card=""
+            sx={{
+              p: { xs: "16px", md: "16px 20px" },
+              display: "grid",
+              // A phone stacks three rows: who it is, the price on one line, the actions. From md they sit side by side.
+              gridTemplateColumns: { xs: "auto minmax(0, 1fr)", md: "auto minmax(0, 1fr) 150px auto" },
+              columnGap: { xs: "14px", md: 2 },
+              rowGap: { xs: 1.5, md: 0 },
+              alignItems: { xs: "start", md: "center" },
+            }}
+          >
+            <Box sx={{ alignSelf: "start" }}>
+              <Logo ticker={item.ticker} name={name} size={48} />
             </Box>
-          ) : (
-            <Box component={Link} href={`/discover/company/${encodeURIComponent(item.ticker)}`} aria-label={`Open the company overview for ${name}`} sx={{ fontWeight: 650, fontSize: "1rem", color: "var(--text)", textDecoration: "none", overflowWrap: "anywhere", "&:hover": { textDecoration: "underline" } }}>
-              {name}
+            <Box sx={{ minWidth: 0, display: "grid", gap: 0.5 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+                {hasReport ? (
+                  <Box component={Link} href={report} aria-label={`Open the investment report for ${name}`} sx={{ fontWeight: 650, fontSize: "1rem", color: "var(--text)", textDecoration: "none", overflowWrap: "anywhere", "&:hover": { textDecoration: "underline" } }}>
+                    {name}
+                  </Box>
+                ) : (
+                  <Box component={Link} href={`/discover/company/${encodeURIComponent(item.ticker)}`} aria-label={`Open the company overview for ${name}`} sx={{ fontWeight: 650, fontSize: "1rem", color: "var(--text)", textDecoration: "none", overflowWrap: "anywhere", "&:hover": { textDecoration: "underline" } }}>
+                    {name}
+                  </Box>
+                )}
+                <StatusPill analyzed={analyzed} running={item.analysis?.status === "running"} decision={chip} />
+              </Box>
+              <Typography sx={muted}>{[metaText(item), addedText(item, now)].filter(Boolean).join(" · ")}</Typography>
+              {analyzed && (chip === "withdrawn" || item.insight) && (
+                <Box component="p" sx={{ m: 0, display: "flex", gap: 0.75, alignItems: "flex-start", fontSize: "0.8125rem", color: "var(--text2)" }}>
+                  <Sparkles size={13} aria-hidden style={{ flex: "none", marginTop: 3 }} />
+                  <span>{chip === "withdrawn" ? "The latest scan no longer found this compelling." : item.insight}</span>
+                </Box>
+              )}
+              {targets && <Typography sx={{ ...muted, color: "var(--text2)" }}>{targets}</Typography>}
             </Box>
-          )}
-          <StatusPill analyzed={analyzed} running={item.analysis?.status === "running"} decision={chip} />
+            <PriceBlock item={item} />
+            {/* Edit and Remove remain separate 44px actions beside research or the saved result. */}
+            <Box sx={{ display: "flex", gap: 1, gridColumn: { xs: "1 / -1", md: "auto" }, justifyContent: { md: "flex-end" } }}>
+              {hasReport && (
+                <Button component={Link} href={report} variant="outlined" size="small" startIcon={<Eye size={15} aria-hidden />} aria-label={label === "View decision" ? `View the decision for ${name}` : `View the report for ${name}`} sx={{ flex: { xs: 1, md: "none" }, minHeight: 44 }}>
+                  {label}
+                </Button>
+              )}
+              {!hasReport && (item.analysis?.status === "no_opportunity" || item.analysis?.status === "ineligible") && <Button component={Link} href={overview} variant="outlined" sx={{ flex: 1, minHeight: 44 }}>View result</Button>}
+              {!hasReport && item.analysis?.status !== "no_opportunity" && item.analysis?.status !== "ineligible" && <ResearchAction item={item} />}
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={onEdit}
+                aria-label={`Edit target for ${name}`}
+                title="Edit target and price range"
+                sx={{ minHeight: 44, minWidth: 44, px: 0, color: "var(--text2)" }}
+              >
+                <Pencil size={16} aria-hidden />
+              </Button>
+              <Button variant="outlined" size="small" onClick={onRemove} aria-label={`Remove ${name} from Discover`} title="Remove from Discover" sx={{ minHeight: 44, minWidth: 44, px: 0, color: "var(--text2)" }}>
+                <Trash2 size={16} aria-hidden />
+              </Button>
+            </Box>
+          </Panel>
         </Box>
-        <Typography sx={muted}>{[metaText(item), addedText(item, now)].filter(Boolean).join(" · ")}</Typography>
-        {analyzed && (chip === "withdrawn" || item.insight) && (
-          <Box component="p" sx={{ m: 0, display: "flex", gap: 0.75, alignItems: "flex-start", fontSize: "0.8125rem", color: "var(--text2)" }}>
-            <Sparkles size={13} aria-hidden style={{ flex: "none", marginTop: 3 }} />
-            <span>{chip === "withdrawn" ? "The latest scan no longer found this compelling." : item.insight}</span>
-          </Box>
-        )}
-        {targets && <Typography sx={{ ...muted, color: "var(--text2)" }}>{targets}</Typography>}
-      </Box>
-      <PriceBlock item={item} />
-      {/* Edit and Remove remain separate 44px actions beside research or the saved result. */}
-      <Box sx={{ display: "flex", gap: 1, gridColumn: { xs: "1 / -1", md: "auto" }, justifyContent: { md: "flex-end" } }}>
-        {hasReport && (
-          <Button component={Link} href={report} variant="outlined" size="small" startIcon={<Eye size={15} aria-hidden />} aria-label={label === "View decision" ? `View the decision for ${name}` : `View the report for ${name}`} sx={{ flex: { xs: 1, md: "none" }, minHeight: 44 }}>
-            {label}
-          </Button>
-        )}
-        {!hasReport && (item.analysis?.status === "no_opportunity" || item.analysis?.status === "ineligible") && <Button component={Link} href={overview} variant="outlined" sx={{ flex: 1, minHeight: 44 }}>View result</Button>}
-        {!hasReport && item.analysis?.status !== "no_opportunity" && item.analysis?.status !== "ineligible" && <ResearchAction item={item} />}
-        <Button
-          variant="outlined"
-          size="small"
-          onClick={onEdit}
-          aria-label={`Edit target for ${name}`}
-          title="Edit target and price range"
-          sx={{ minHeight: 44, minWidth: 44, px: 0, color: "var(--text2)" }}
-        >
-          <Pencil size={16} aria-hidden />
-        </Button>
-        <Button variant="outlined" size="small" onClick={onRemove} aria-label={`Remove ${name} from Discover`} title="Remove from Discover" sx={{ minHeight: 44, minWidth: 44, px: 0, color: "var(--text2)" }}>
-          <Trash2 size={16} aria-hidden />
-        </Button>
-      </Box>
-    </Panel>
+      </div>
+    </Box>
   );
 }

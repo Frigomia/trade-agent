@@ -9,6 +9,12 @@ import { nameOf } from "@/lib/discoverList";
 
 /** How long Undo stays possible. The removal is only sent when it runs out (or the page is left). */
 export const UNDO_MS = 8000;
+/** How long a removed card stays on screen: longer than `card-out` in globals.css, which starts a render later. */
+export const EXIT_MS = 340;
+/** How long an added card is marked as arriving: it opens and its tint fades (globals.css). */
+export const ARRIVAL_MS = 1200;
+
+export type CardMotion = "arriving" | "leaving";
 
 const norm = (ticker: string) => ticker.trim().toUpperCase();
 
@@ -16,6 +22,8 @@ const norm = (ticker: string) => ticker.trim().toUpperCase();
 interface Removal {
   item: DiscoverItem;
   sent: boolean;
+  /** Still on screen for its exit animation. */
+  leaving: boolean;
 }
 
 const removalText = (item: DiscoverItem) => `Removed ${nameOf(item)} from Discover. It only leaves this list.`;
@@ -43,6 +51,9 @@ export function useDiscoverList() {
   const [message, setMessage] = useState<{ text: string; undoable: boolean } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  // Companies just added or brought back, and the timers that end each motion.
+  const [arrived, setArrived] = useState<string[]>([]);
+  const motionTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   // The latest removals, for the cleanup that runs when the page is left.
   const latest = useRef<Removal[]>([]);
   // False once the page is left: what a removal finishing later would update is gone.
@@ -57,6 +68,15 @@ export function useDiscoverList() {
     clearTimeout(timers.current.get(ticker));
     timers.current.delete(ticker);
   };
+
+  /** Runs `done` later, replacing the same kind of timer for the company. Leaving and arriving have their own. */
+  const later = (kind: "exit" | "arrival", ticker: string, ms: number, done: () => void) => {
+    const key = `${kind}:${norm(ticker)}`;
+    clearTimeout(motionTimers.current.get(key));
+    motionTimers.current.set(key, setTimeout(done, ms));
+  };
+  const arrive = (ticker: string) => setArrived((list) => [...list, norm(ticker)]);
+  const settle = (ticker: string) => later("arrival", ticker, ARRIVAL_MS, () => setArrived((list) => list.filter((t) => t !== norm(ticker))));
 
   /** Sends the removal. True when the company is gone (removed, or already not there). */
   const deleteOnServer = async (item: DiscoverItem): Promise<boolean> => {
@@ -111,7 +131,9 @@ export function useDiscoverList() {
 
   const remove = (item: DiscoverItem) => {
     setProblem(null);
-    setRemoved((list) => [...list.filter((r) => r.item.ticker !== item.ticker), { item, sent: false }]);
+    setRemoved((list) => [...list.filter((r) => r.item.ticker !== item.ticker), { item, sent: false, leaving: true }]);
+    setArrived((list) => list.filter((t) => t !== norm(item.ticker)));
+    later("exit", item.ticker, EXIT_MS, () => setRemoved((list) => list.map((r) => (r.item.ticker === item.ticker ? { ...r, leaving: false } : r))));
     setMessage({ text: removalText(item), undoable: true });
     cancel(item.ticker);
     timers.current.set(item.ticker, setTimeout(() => void sendRemoval(item), UNDO_MS));
@@ -122,6 +144,8 @@ export function useDiscoverList() {
     if (!last) return;
     cancel(last.item.ticker);
     drop(last.item.ticker);
+    arrive(last.item.ticker);
+    settle(last.item.ticker);
     // The notice follows what can still be undone: the removal before this one, or nothing.
     const before = waiting.at(-2);
     setMessage(before ? { text: removalText(before.item), undoable: true } : { text: `Restored ${nameOf(last.item)}.`, undoable: false });
@@ -138,6 +162,8 @@ export function useDiscoverList() {
     if (same) {
       cancel(same.item.ticker);
       drop(same.item.ticker);
+      arrive(same.item.ticker);
+      settle(same.item.ticker);
       setMessage({ text: `Restored ${nameOf(same.item)}.`, undoable: false });
       return true;
     }
@@ -148,8 +174,11 @@ export function useDiscoverList() {
       return false;
     }
     setMessage({ text: `Added ${match.name}. Name, exchange and currency were filled in.`, undoable: false });
+    // Marked before the list is read, so the card is already arriving when it first appears.
+    arrive(match.symbol);
     // The add worked; if reading the list again fails, the next refresh shows it.
     await mutate().catch(() => undefined);
+    settle(match.symbol);
     return true;
   };
 
@@ -162,6 +191,7 @@ export function useDiscoverList() {
       alive.current = false;
       for (const timer of timers.current.values()) clearTimeout(timer);
       timers.current.clear();
+      for (const timer of motionTimers.current.values()) clearTimeout(timer);
       // They finish after the page is gone: each takes itself out of the shared list when it is done.
       for (const { item, sent } of latest.current) {
         if (!sent) {
@@ -177,9 +207,14 @@ export function useDiscoverList() {
     return () => leave.current();
   }, []);
 
-  const items = (data?.items ?? []).filter((i) => !removed.some((r) => r.item.ticker === i.ticker));
+  const items = (data?.items ?? []).filter((i) => !removed.some((r) => r.item.ticker === i.ticker && !r.leaving));
+  const motionOf = (ticker: string): CardMotion | undefined => {
+    if (removed.some((r) => r.item.ticker === ticker && r.leaving)) return "leaving";
+    return arrived.includes(norm(ticker)) ? "arriving" : undefined;
+  };
   return {
     items,
+    motionOf,
     pricesMissing: (data?.missing.length ?? 0) > 0,
     loading: isLoading,
     refreshing: isValidating,
