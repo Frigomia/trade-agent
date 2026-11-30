@@ -263,3 +263,31 @@ body {
   }
 }
 
+
+/* Charts draw in from the left (price, backtest and Portfolio value); the end dot follows. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-draw] {
+    animation: 600ms ease-out chart-draw;
+  }
+
+  [data-draw-end] {
+    animation: 150ms ease-out 600ms backwards chart-dot;
+  }
+}
+
+/* Both ends are spelled out because a clip does not animate to `none`; the clip is gone afterwards. */
+@keyframes chart-draw {
+  from {
+    clip-path: inset(-10% 100% -10% -5%) fill-box;
+  }
+
+  to {
+    clip-path: inset(-10% -5% -10% -5%) fill-box;
+  }
+}
+
+@keyframes chart-dot {
+  from {
+    opacity: 0;
+  }
+}

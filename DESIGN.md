@@ -345,7 +345,8 @@ a tile with no data becomes a dashed outline with the reason in plain words. The
 10px Track bar with a Cobalt wash for the peer range, a median tick, and a dot for the company.
 Key-value lists are divided by hairlines. Charts are hand-built SVG: Cobalt line,
 hairline gridlines, 0.75rem muted axis labels, a keyboard-readable point, and the numbers beside
-it as text. Allocation uses the chart-series hues with a legend.
+it as text. A line chart draws in from the left (600 ms) when its data appears or changes, never on
+hover, and not under reduced motion. Allocation uses the chart-series hues with a legend.
 
 ### AI text and the Web Opinion Box
 Anything the model wrote is marked with the Cobalt spark icon. Anything that came from the web is
