@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import type { AdminUserOut } from "@/lib/api/admin-types";
@@ -23,6 +23,13 @@ const { FakeApiError } = vi.hoisted(() => {
 vi.mock("@/lib/api/client", () => ({
   apiFetch: (...args: unknown[]) => apiFetch(...args),
   ApiError: FakeApiError,
+}));
+
+// Only the wide query matches when a test says so; each test starts narrow.
+let wide = false;
+vi.mock("@mui/material", async (orig) => ({
+  ...(await orig<typeof import("@mui/material")>()),
+  useMediaQuery: (query: unknown) => wide && query === "(min-width: 1180px)",
 }));
 
 import AdminPage from "./page";
@@ -237,5 +244,41 @@ describe("AdminPage", () => {
       screen.getByText("You see only whether a key is connected, never the key and never its digits."),
     ).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/sk-ant|last four|…w{4}/i);
+  });
+});
+
+describe("AdminPage on a wide screen", () => {
+  beforeEach(() => {
+    wide = true;
+    apiFetch.mockReset();
+    apiFetch.mockResolvedValue(USERS);
+  });
+  afterEach(() => {
+    wide = false;
+  });
+
+  it("keeps a panel beside the list and fills it when a person's row is clicked", async () => {
+    renderFresh(<AdminPage />);
+    const email = await screen.findByText("active@example.com", { selector: "p" });
+    expect(screen.getByText("Select a user to see their limits and access.")).toBeInTheDocument();
+
+    fireEvent.click(email);
+
+    expect(screen.queryByText("Select a user to see their limits and access.")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Monthly limits" })).toBeInTheDocument();
+  });
+});
+
+describe("AdminPage with no room for the panel", () => {
+  beforeEach(() => {
+    apiFetch.mockReset();
+    apiFetch.mockResolvedValue(USERS);
+  });
+
+  it("shows no side panel; a person's details open from their button", async () => {
+    renderFresh(<AdminPage />);
+    await screen.findByText("active@example.com", { selector: "p" });
+
+    expect(screen.queryByText("Select a user to see their limits and access.")).not.toBeInTheDocument();
   });
 });

@@ -1,9 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Box, Typography, type SxProps, type Theme } from "@mui/material";
 import { Panel } from "@/components/ui/Panel";
-
-/** From here a row has room for its name beside its controls (docs/design/settings-layout). */
-export const SIDE_BY_SIDE = "@media (min-width: 1180px)";
+import { WIDE } from "@/lib/wide";
 
 const ONE_COLUMN = "minmax(0,1fr)"; // the column may shrink below its widest content
 
@@ -50,7 +48,7 @@ export function SheetRow({
           minWidth: 0,
           borderTop: "1px solid var(--line)",
           "&:first-of-type": { borderTop: 0 },
-          [SIDE_BY_SIDE]: { gridTemplateColumns: "320px minmax(0,1fr)" },
+          [WIDE]: { gridTemplateColumns: "320px minmax(0,1fr)" },
         },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}

@@ -258,6 +258,10 @@ the tab bar.
 Preferences and Account are one panel of rows: the row's name and a short explanation on the left
 (320px) and its controls on the right, divided by hairlines; below 1180px a row stacks.
 
+From 1180px a list page puts two things side by side: Users keeps the person's panel beside the
+table (a drawer below that), Usage and limits has a 300px rail (this month, default limits) beside
+its table, and Track record shows its calls as a table with the measuring note beside the scores.
+
 Every interactive element is at least 44px tall on a phone (36px for secondary icon buttons on
 desktop). Focus is a 2px Cobalt outline with 2px offset on every focusable element.
 

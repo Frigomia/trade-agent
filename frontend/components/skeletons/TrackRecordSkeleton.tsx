@@ -1,6 +1,7 @@
 import { Box } from "@mui/material";
 import { Bone, Loading } from "@/components/ui/Placeholder";
 import { Lines, Row, SkeletonPanel } from "./parts";
+import { WIDE } from "@/lib/wide";
 
 const ROWS = [0, 1, 2, 3, 4];
 
@@ -8,7 +9,7 @@ const ROWS = [0, 1, 2, 3, 4];
 export function TrackRecordSkeleton() {
   return (
     <Loading shape="track-record">
-      <SkeletonPanel sx={{ p: "20px 24px", mb: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 2.5 }}>
+      <SkeletonPanel sx={{ p: "20px 24px", mb: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, columnGap: 4, rowGap: 2.5, [WIDE]: { gridTemplateColumns: "repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr)" } }}>
         {[0, 1].map((group) => (
           // A phone usually shows one group; the second is for the two columns.
           <Box key={group} sx={{ display: { xs: group === 0 ? "grid" : "none", sm: "grid" }, gap: 1.25, alignContent: "start" }}>
@@ -20,7 +21,7 @@ export function TrackRecordSkeleton() {
           </Box>
         ))}
         {/* The note on how the figures are measured. */}
-        <Box sx={{ gridColumn: "1 / -1" }}>
+        <Box sx={{ gridColumn: "1 / -1", [WIDE]: { gridColumn: "auto" } }}>
           <Lines widths={["100%", "92%", "40%"]} />
           <Box sx={{ display: { sm: "none" }, mt: 1 }}>
             <Lines widths={["96%", "88%", "94%", "55%"]} />

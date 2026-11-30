@@ -3,11 +3,12 @@
 import { useEffect, useRef } from "react";
 import useSWR from "swr";
 import { Check, Minus, X, type LucideIcon } from "lucide-react";
-import { Alert, Box, Typography } from "@mui/material";
+import { Alert, Box, Table, TableBody, TableCell, TableHead, TableRow, Typography, useMediaQuery } from "@mui/material";
 import { apiFetch } from "@/lib/api/client";
 import type { RecommendationOut } from "@/lib/api/recommendation-types";
 import { formatPct } from "@/lib/format";
-import { buildTrackRecord, type Kind, type Verdict } from "@/lib/trackRecord";
+import { buildTrackRecord, type Kind, type TrackRow, type Verdict } from "@/lib/trackRecord";
+import { WIDE, WIDE_QUERY } from "@/lib/wide";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { ActionChip } from "@/components/recommendations/RecommendationCard";
 import { Bar } from "@/components/ui/Bar";
@@ -45,6 +46,69 @@ const KIND_WORD: Record<Kind, string> = { holdings: "Holdings call", discovery: 
 const KIND_GROUP: Record<Kind, string> = { holdings: "Holdings calls", discovery: "Discovery ideas" };
 const KINDS: Kind[] = ["holdings", "discovery"];
 
+/** The person's own note on a dismissal, and the day the move was measured from when it is not the call's. */
+function RowNotes({ row: { rec, entryDay, movePct } }: { row: TrackRow }) {
+  return (
+    <>
+      {rec.status === "REJECTED" && rec.dismissal_reason && (
+        <Typography sx={{ color: "var(--text2)", fontSize: "0.8125rem", overflowWrap: "anywhere" }}>
+          Your note: {rec.dismissal_reason}
+        </Typography>
+      )}
+      {movePct !== null && entryDay !== rec.created_at.slice(0, 10) && (
+        <Typography sx={{ color: "var(--muted)", fontSize: "0.75rem" }}>
+          Measured from the first close on or after {entryDay}
+        </Typography>
+      )}
+    </>
+  );
+}
+
+/** The price move: signed, and green or red because it is a price move. */
+function Move({ pct }: { pct: number | null }) {
+  return (
+    <Typography
+      component="span"
+      sx={{ display: "block", fontWeight: 650, fontSize: "inherit", fontVariantNumeric: "tabular-nums", color: pct === null ? "var(--muted)" : pct < 0 ? "var(--down)" : "var(--up)" }}
+    >
+      {pct === null ? "—" : formatPct(pct)}
+    </Typography>
+  );
+}
+
+const COLUMNS = ["Company", "Call", "Day", "Source", "Your decision", "20 days later", "Outcome"];
+
+function CallsTable({ rows }: { rows: TrackRow[] }) {
+  return (
+    <Table aria-label="Calls" sx={{ "& th, & td": { fontSize: "0.8125rem", padding: "12px 8px", whiteSpace: "nowrap" }, "& th": { fontWeight: 500 }, "& tbody tr:last-of-type td": { borderBottom: 0 } }}>
+      <TableHead>
+        <TableRow>
+          {COLUMNS.map((column) => (
+            <TableCell key={column} align={column === "20 days later" ? "right" : "left"}>{column}</TableCell>
+          ))}
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {rows.map((row) => (
+          <TableRow key={row.rec.id}>
+            {/* The one cell whose text may wrap: a note can be long. */}
+            <TableCell sx={{ "&&": { whiteSpace: "normal" } }}>
+              <Typography sx={{ fontWeight: 650, fontSize: "0.9375rem" }}>{row.rec.ticker}</Typography>
+              <RowNotes row={row} />
+            </TableCell>
+            <TableCell><ActionChip action={row.rec.action} /></TableCell>
+            <TableCell sx={{ fontVariantNumeric: "tabular-nums" }}>{row.rec.created_at.slice(0, 10)}</TableCell>
+            <TableCell>{KIND_WORD[row.kind]}</TableCell>
+            <TableCell>{DECISION_WORD[row.rec.status] ?? row.rec.status}</TableCell>
+            <TableCell align="right"><Move pct={row.movePct} /></TableCell>
+            <TableCell><VerdictMark verdict={row.verdict} /></TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 export default function TrackRecordPage() {
   const { data, error, mutate } = useSWR<RecommendationOut[]>("/analysis/recommendations", apiFetch);
   const asked = useRef(false);
@@ -60,9 +124,11 @@ export default function TrackRecordPage() {
   }, [mutate]);
 
   const summary = data ? buildTrackRecord(data) : null;
+  const isWide = useMediaQuery(WIDE_QUERY);
+  const kinds = summary ? KINDS.filter((kind) => summary.bySource[kind].count > 0) : [];
 
   return (
-    <Box sx={{ maxWidth: 860 }}>
+    <Box>
       <PageHeader title="Track record" subtitle="How past calls looked 20 trading days later" />
 
       {error && <Alert severity="error">Could not load your track record.</Alert>}
@@ -73,8 +139,9 @@ export default function TrackRecordPage() {
 
       {summary && summary.rows.length > 0 && (
         <Panel sx={{ p: "20px 24px", mb: 2 }}>
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(auto-fit, minmax(220px, 1fr))" }, gap: 2.5 }}>
-            {KINDS.filter((kind) => summary.bySource[kind].count > 0).map((kind) => {
+          {/* The scores side by side; on a wide screen the note on measuring takes the last column. */}
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(auto-fit, minmax(220px, 1fr))" }, columnGap: 4, rowGap: 2.5, [WIDE]: { gridTemplateColumns: `repeat(${kinds.length}, minmax(0, 1fr)) minmax(0, 1.2fr)` } }}>
+            {kinds.map((kind) => {
               const { count, matched, scored } = summary.bySource[kind];
               return (
                 <Box component="section" key={kind} aria-label={KIND_GROUP[kind]}>
@@ -101,8 +168,7 @@ export default function TrackRecordPage() {
                 </Box>
               );
             })}
-          </Box>
-          <Typography sx={{ color: "var(--muted)", fontSize: "0.75rem", mt: 1.75 }}>
+          <Typography sx={{ color: "var(--muted)", fontSize: "0.75rem", lineHeight: 1.55, maxWidth: "72ch", gridColumn: "1 / -1", [WIDE]: { gridColumn: "auto" } }}>
             {summary.scored > 0 &&
               "Each percentage below is the stock's own price change over 20 trading days from the call's day, or, when a row says " +
                 "\"Measured from\", from that earlier close (a discovery idea uses the close its saved snapshot was taken at): no " +
@@ -110,58 +176,51 @@ export default function TrackRecordPage() {
             HOLD and WATCH aren&apos;t scored, and a company that a later scan found again counts again. A small sample,
             not a forecast.
           </Typography>
+          </Box>
         </Panel>
       )}
 
-      {summary && summary.rows.length > 0 && (
+      {summary && summary.rows.length > 0 && isWide && (
+        <Panel sx={{ p: "4px 20px" }}>
+          <CallsTable rows={summary.rows} />
+        </Panel>
+      )}
+
+      {summary && summary.rows.length > 0 && !isWide && (
         <Panel sx={{ p: "2px 20px" }}>
         <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0 }}>
-          {summary.rows.map(({ rec, kind, entryDay, verdict, movePct }) => (
-            <Box
-              component="li"
-              key={rec.id}
-              sx={{
-                display: "flex",
-                gap: 1.25,
-                alignItems: "center",
-                py: 1.75,
-                borderBottom: "1px solid var(--line)",
-                "&:last-of-type": { borderBottom: 0 },
-              }}
-            >
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <Typography sx={{ fontWeight: 650, fontSize: "0.9375rem" }}>{rec.ticker}</Typography>
-                  <ActionChip action={rec.action} />
+          {summary.rows.map((row) => {
+            const { rec, kind, verdict, movePct } = row;
+            return (
+              <Box
+                component="li"
+                key={rec.id}
+                sx={{
+                  display: "flex",
+                  gap: 1.25,
+                  alignItems: "center",
+                  py: 1.75,
+                  borderBottom: "1px solid var(--line)",
+                  "&:last-of-type": { borderBottom: 0 },
+                }}
+              >
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Typography sx={{ fontWeight: 650, fontSize: "0.9375rem" }}>{rec.ticker}</Typography>
+                    <ActionChip action={rec.action} />
+                  </Box>
+                  <Typography sx={{ color: "var(--muted)", fontSize: "0.75rem", mt: 0.25 }}>
+                    {rec.created_at.slice(0, 10)} · {KIND_WORD[kind]} · {DECISION_WORD[rec.status] ?? rec.status}
+                  </Typography>
+                  <RowNotes row={row} />
                 </Box>
-                <Typography sx={{ color: "var(--muted)", fontSize: "0.75rem", mt: 0.25 }}>
-                  {rec.created_at.slice(0, 10)} · {KIND_WORD[kind]} · {DECISION_WORD[rec.status] ?? rec.status}
-                </Typography>
-                {rec.status === "REJECTED" && rec.dismissal_reason && (
-                  <Typography sx={{ color: "var(--text2)", fontSize: "0.8125rem", overflowWrap: "anywhere" }}>
-                    Your note: {rec.dismissal_reason}
-                  </Typography>
-                )}
-                {movePct !== null && entryDay !== rec.created_at.slice(0, 10) && (
-                  <Typography sx={{ color: "var(--muted)", fontSize: "0.75rem" }}>
-                    Measured from the first close on or after {entryDay}
-                  </Typography>
-                )}
+                <Box sx={{ textAlign: "right" }}>
+                  <Move pct={movePct} />
+                  <VerdictMark verdict={verdict} />
+                </Box>
               </Box>
-              <Box sx={{ textAlign: "right" }}>
-                <Typography
-                  sx={{
-                    fontWeight: 650,
-                    fontVariantNumeric: "tabular-nums",
-                    color: movePct === null ? "var(--muted)" : movePct < 0 ? "var(--down)" : "var(--up)",
-                  }}
-                >
-                  {movePct === null ? "—" : formatPct(movePct)}
-                </Typography>
-                <VerdictMark verdict={verdict} />
-              </Box>
-            </Box>
-          ))}
+            );
+          })}
         </Box>
         </Panel>
       )}

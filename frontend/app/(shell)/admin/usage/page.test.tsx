@@ -70,6 +70,62 @@ describe("AdminUsagePage", () => {
     expect(screen.getByText("50 messages")).toBeInTheDocument();
   });
 
+  it("sums up the month beside the table, counting people near or at a limit", async () => {
+    serve({ "/admin/users": [USERS[0], { ...USERS[0], id: "u2", email: "b@example.com", monthly_analysis_used: 100 }, { ...USERS[0], id: "u3", email: "c@example.com", monthly_chat_used: 480 }] });
+    renderFresh(<AdminUsagePage />);
+
+    const month = await screen.findByRole("region", { name: "This month" });
+    await waitFor(() => expect(month).toHaveTextContent("Analysis runs114"));
+    expect(month).toHaveTextContent("Chat messages564");
+    expect(month).toHaveTextContent("People near or at a limit2");
+  });
+
+  it("shows no totals of zero before the users are read", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    renderFresh(<AdminUsagePage />);
+
+    expect(screen.getByRole("region", { name: "This month" })).not.toHaveTextContent("0");
+  });
+
+  // One unbroken address made the table wider than its column.
+  it("lets a long address break, so the table fits beside the summary", async () => {
+    serve();
+    renderFresh(<AdminUsagePage />);
+
+    expect(getComputedStyle(await screen.findByText("a@example.com")).overflowWrap).toBe("anywhere");
+  });
+
+  it("drops the month summary when the users cannot be read, rather than loading for ever", async () => {
+    apiFetch.mockImplementation(async (path: string) => {
+      if (path === "/admin/limit-defaults") return { analysis_limit: 100, chat_limit: 500 };
+      throw new Error("down");
+    });
+    renderFresh(<AdminUsagePage />);
+
+    expect(await screen.findByText("Could not load usage.")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "This month" })).not.toBeInTheDocument();
+  });
+
+  // A sticky column taller than the window would keep its Save button off screen.
+  it("lets the sticky side column scroll in a short window", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    renderFresh(<AdminUsagePage />);
+
+    // jsdom's window is narrower than 1180px, so the rule is read from the stylesheet.
+    const css = [...document.querySelectorAll("style")].map((s) => s.textContent).join("").replace(/\s/g, "");
+    const sticky = css.split("@media").find((block) => block.startsWith("(min-width:1180px)") && block.includes("position:sticky"));
+    expect(sticky).toContain("max-height:calc(100vh-48px)");
+    expect(sticky).toContain("overflow-y:auto");
+  });
+
+  it("keeps the privacy note as plain text, not an alert", () => {
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    renderFresh(<AdminUsagePage />);
+
+    expect(screen.getByText(/you manage access, not data.*never what they asked or received/i)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("shows the default limits and saves new ones", async () => {
     serve({ "/admin/limit-defaults": { analysis_limit: 100, chat_limit: 500 } });
     renderFresh(<AdminUsagePage />);
