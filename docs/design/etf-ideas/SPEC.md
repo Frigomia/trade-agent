@@ -1,6 +1,6 @@
 # ETF ideas: Today card and recommendation page (spec)
 
-Approved mock: `etf-idea.html` (open with `?theme=dark` for dark). Decision record: `direction-approved.md`. Backend contract: `docs/ARCHITECTURE.md` (discovery, "ETF lane") and `docs/superpowers/specs/2026-11-16-etf-discovery-design.md`. All numbers and texts in the mock are invented sample data on a real fund listing.
+Approved mock: `etf-idea.html` (open with `?theme=dark` for dark). Decision record: `direction-approved.md`. Backend contract: `docs/ARCHITECTURE.md` (discovery, "ETF lane"). All numbers and texts in the mock are invented sample data on a real fund listing.
 
 ## What an ETF idea is on screen
 

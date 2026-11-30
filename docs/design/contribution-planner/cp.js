@@ -1,6 +1,6 @@
 /* Renders one direction (a | b | c) of the monthly contribution planner from the same copy and data.
-   Copy follows docs/superpowers/specs/2026-10-08-contribution-planner-design.md. Tickers, prices, rates
-   and weights are sample data, worked through the spec's calculation (500 EUR, pool 7,650 EUR). */
+   Copy follows the approved design. Tickers, prices, rates
+   and weights are sample data, worked through the design's calculation (500 EUR, pool 7,650 EUR). */
 const K={alert:'<path d="M12 8v5M12 16.5v.01"/><path d="M10.3 4.3L2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',right:'<path d="M9 6l6 6-6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',left:'<path d="M15 6l-6 6 6 6"/>',drift:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'};
 const k=(n,x='')=>`<svg class="i ${x}" viewBox="0 0 24 24">${K[n]}</svg>`;
 const D=window.DIR||'a';
