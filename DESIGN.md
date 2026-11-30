@@ -346,7 +346,8 @@ a tile with no data becomes a dashed outline with the reason in plain words. The
 Key-value lists are divided by hairlines. Charts are hand-built SVG: Cobalt line,
 hairline gridlines, 0.75rem muted axis labels, a keyboard-readable point, and the numbers beside
 it as text. A line chart draws in from the left (600 ms) when its data appears or changes, never on
-hover, and not under reduced motion. Allocation uses the chart-series hues with a legend.
+hover, and not under reduced motion. Allocation uses the chart-series hues with a legend; its donut
+sweeps in clockwise, with the same timing, when it appears or the grouping changes.
 
 ### AI text and the Web Opinion Box
 Anything the model wrote is marked with the Cobalt spark icon. Anything that came from the web is

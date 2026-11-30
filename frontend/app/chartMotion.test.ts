@@ -19,6 +19,11 @@ describe("chart draw-in", () => {
     expect(block).not.toMatch(/forwards|both/);
   });
 
+  it("sweeps the donut round with the same timing", () => {
+    expect(block).toMatch(/\[data-sweep\] \{\s*animation: 600ms ease-out chart-sweep;/);
+    expect(block).toMatch(/@keyframes chart-sweep \{\s*from \{\s*stroke-dashoffset: 1;/);
+  });
+
   // Animating to `none` does not interpolate, so both ends of the clip are spelled out.
   it("names both ends of the clip", () => {
     expect(block).toMatch(/@keyframes chart-draw \{\s*from \{\s*clip-path: inset\(-10% 100% -10% -5%\) fill-box;/);
