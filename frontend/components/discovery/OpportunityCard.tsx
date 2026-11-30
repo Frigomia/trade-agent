@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Panel } from "@/components/ui/Panel";
 import type { DiscoveryRecommendation } from "@/lib/api/discovery-types";
-import { clampLines, listingText } from "@/lib/discovery";
+import { clampLines, IDEA_ROOMY, listingText } from "@/lib/discovery";
 import { etfListing, isEtf, shortFundName } from "@/lib/etfIdea";
 import { EtfCardBody } from "./EtfCardBody";
 import { IdeaChips } from "./IdeaChips";
@@ -16,12 +16,13 @@ export function OpportunityCard({ rec, earlier = false }: { rec: DiscoveryRecomm
   const idea = rec.idea!;
   const etf = isEtf(idea);
   return (
-    <Panel component="article" aria-label={idea.name} sx={{ p: { xs: 2, md: 2.5 }, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.5, alignContent: "start", minWidth: 0 }}>
+    <Panel component="article" aria-label={idea.name} sx={{ p: { xs: 2, md: 2.5 }, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.5, alignContent: "start", minWidth: 0, containerType: "inline-size" }}>
       <Box
         sx={{
           display: "grid",
-          // A fund's longer name is squeezed to a letter a line beside its quote in a narrow column, so an ETF's quote keeps its own row until xl.
-          gridTemplateColumns: etf ? { xs: "auto minmax(0, 1fr)", xl: "auto minmax(0, 1fr) auto" } : { xs: "auto minmax(0, 1fr)", sm: "auto minmax(0, 1fr) auto" },
+          // Beside a quote, a name in a narrow card is squeezed to a letter a line: the quote keeps its own row until the card has room.
+          gridTemplateColumns: "auto minmax(0, 1fr)",
+          [IDEA_ROOMY]: { gridTemplateColumns: "auto minmax(0, 1fr) auto" },
           alignItems: "center",
           columnGap: 1.5,
           rowGap: 1,
@@ -36,10 +37,8 @@ export function OpportunityCard({ rec, earlier = false }: { rec: DiscoveryRecomm
           <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)", overflowWrap: "break-word" }}>{etf ? etfListing(idea) : listingText(idea)}</Typography>
           {earlier && <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 500 }}>From an earlier scan</Typography>}
         </Box>
-        <PriceBlock
-          rec={rec}
-          sx={etf ? { gridColumn: { xs: "1 / -1", xl: "auto" }, justifyItems: { xs: "start", xl: "end" }, textAlign: { xs: "left", xl: "right" } } : { gridColumn: { xs: "1 / -1", sm: "auto" } }}
-        />
+        {/* `sm` too: the price block's own rule turns right-aligned there. */}
+        <PriceBlock rec={rec} sx={{ gridColumn: "1 / -1", justifyItems: { xs: "start", sm: "start" }, textAlign: { xs: "left", sm: "left" }, [IDEA_ROOMY]: { gridColumn: "auto", justifyItems: "end", textAlign: "right" } }} />
       </Box>
       {etf ? (
         <EtfCardBody idea={idea} />

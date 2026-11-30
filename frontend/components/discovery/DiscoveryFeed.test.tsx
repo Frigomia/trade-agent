@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Claim, DiscoveryIdeas, DiscoveryRecommendation, IdeaOut, ScanRun } from "@/lib/api/discovery-types";
 
 const apiFetch = vi.fn();
@@ -163,6 +163,31 @@ describe("DiscoveryFeed", () => {
     expect(screen.getByRole("link", { name: "Open the full analysis of Halden Systems" })).toHaveAttribute("href", "/today/1?view=idea");
     expect(screen.getByRole("article", { name: "Brevik Medical" })).toBeInTheDocument();
     expect(screen.queryByText("Run your first scan")).not.toBeInTheDocument();
+  });
+
+  // jsdom lays nothing out, so the rules that stop a name squeezing to a letter a line are read from the stylesheet.
+  const stylesheet = () => [...document.querySelectorAll("style")].map((s) => s.textContent).join("").replace(/\s/g, "");
+
+  it("puts an idea's quote beside its name only when the card itself is wide enough", () => {
+    renderFeed({ latest_scan: SCAN, recommendations: [rec(1, "Halden Systems"), rec(2, "Brevik Medical")] });
+
+    expect(stylesheet()).toContain("container-type:inline-size");
+    expect(stylesheet()).toMatch(/@container\(min-width:420px\)\{[^}]*grid-column:auto/);
+  });
+
+  // The shared price block turns right-aligned from 600px of window; on a row of its own it stays under the logo.
+  it("keeps a card's quote left-aligned on its own row on a wide window too", () => {
+    renderFeed({ latest_scan: SCAN, recommendations: [rec(1, "Halden Systems"), rec(2, "Brevik Medical")] });
+
+    const price = within(screen.getByRole("article", { name: "Brevik Medical" })).getByText("USD 184.20").parentElement!;
+    const name = [...price.classList].find((c) => c.startsWith("css-"))!;
+    expect(stylesheet()).toMatch(new RegExp(`@media\\(min-width:600px\\)\\{\\.${name}\\{[^}]*text-align:left`));
+  });
+
+  it("never makes the other ideas' cards narrower than 260px, with at most three in a row", () => {
+    renderFeed({ latest_scan: SCAN, recommendations: [rec(1, "Halden Systems"), rec(2, "Brevik Medical")] });
+
+    expect(stylesheet()).toContain("repeat(auto-fill,minmax(min(100%,max(260px,(100%-32px)/3)),1fr))");
   });
 
   it("shows the saved price without a change when the live quote did not load", () => {
