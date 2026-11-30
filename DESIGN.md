@@ -246,7 +246,8 @@ Phone-first. On a phone the page is a single column with 16px side padding and a
 tab bar (Today, Discover, Portfolio, Chat, More), each a 20px icon over a label. From 900px a
 204px sidebar appears with the brand mark (the two-bulls SVG in a 34px square) and the full list:
 Today, Discover (with a small "new" badge), Portfolio, Chat, Track record, Signal backtest, Preferences,
-Account; the main area has 24px top and 34px side padding. Desktop mocks are drawn at 1280px and phone mocks at 390px.
+Account; the main area has 24px top and 34px side padding, is at most 1440px wide and is centred in
+the space beside the sidebar. Desktop mocks are drawn at 1280px and phone mocks at 390px.
 
 Spacing is a 4px base with 8, 10, 12, 16, 20, 22 and 24 in use: 16px between panels, 12px between
 rows of related things, 20px inside a panel (16px on a phone). Content that is a list or a form
