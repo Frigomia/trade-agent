@@ -79,19 +79,22 @@ export function BacktestChart({
             strokeWidth={0.5}
           />
         ))}
-        <path
-          d={`${geometry.strategyPath}L${xAt(last)},${bottom}L${xAt(0)},${bottom}Z`}
-          fill={`url(#${gradientId})`}
-        />
-        <path
-          d={geometry.buyAndHoldPath}
-          fill="none"
-          stroke="var(--muted)"
-          strokeWidth={2}
-          strokeDasharray="5 5"
-          strokeLinejoin="round"
-        />
-        <path d={geometry.strategyPath} fill="none" stroke="var(--accent)" strokeWidth={2.25} strokeLinejoin="round" />
+        {/* A new result is a new key, so it draws in again; reading a point keeps it. */}
+        <g key={geometry.strategyPath + geometry.buyAndHoldPath} data-draw="">
+          <path
+            d={`${geometry.strategyPath}L${xAt(last)},${bottom}L${xAt(0)},${bottom}Z`}
+            fill={`url(#${gradientId})`}
+          />
+          <path
+            d={geometry.buyAndHoldPath}
+            fill="none"
+            stroke="var(--muted)"
+            strokeWidth={2}
+            strokeDasharray="5 5"
+            strokeLinejoin="round"
+          />
+          <path d={geometry.strategyPath} fill="none" stroke="var(--accent)" strokeWidth={2.25} strokeLinejoin="round" />
+        </g>
         {hover !== null && (
           <>
             <line

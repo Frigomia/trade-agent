@@ -120,6 +120,30 @@ describe("PortfolioChart", () => {
     expect(screen.getByText("29 Sep")).toBeInTheDocument();
   });
 
+  it("draws the lines in, redraws for another range, and leaves the gridlines still", () => {
+    const { container } = render(
+      <PortfolioChart snapshots={[snap("2026-09-10T00:00:00", 100), snap("2026-09-29T00:00:00", 120)]} />,
+    );
+    const before = container.querySelector("[data-draw]")!;
+    expect(before.querySelector("polyline")).not.toBeNull();
+    expect(before.querySelector("polygon")).not.toBeNull();
+    expect(before.querySelector("line")).toBeNull();
+    expect(container.querySelector("[data-draw-end]")).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+
+    expect(container.querySelector("[data-draw]")).not.toBe(before);
+  });
+
+  it("does not animate the sparkline", () => {
+    const { container } = render(
+      <PortfolioChart variant="sparkline" snapshots={[snap("2026-09-10T00:00:00", 100), snap("2026-09-29T00:00:00", 120)]} />,
+    );
+
+    expect(pointCount(container)).toBe(2);
+    expect(container.querySelector("[data-draw], [data-draw-end]")).toBeNull();
+  });
+
   it("the sparkline variant has no range chips and draws nothing under two points", () => {
     const { container, rerender } = render(
       <PortfolioChart

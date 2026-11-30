@@ -114,6 +114,8 @@ export function PortfolioChart({
   const market = coords(values);
   const at = (v: number) => `${(y(v) / 44) * 100}%`; // a value's height in the plot, from the top
   const scale = [top, min + span / 2, min];
+  // Another range or history is a new key, so it draws in again.
+  const drawn = `${range}|${points[0].created_at}|${points.length}`;
 
   const plot = (
     <svg
@@ -133,11 +135,13 @@ export function PortfolioChart({
         scale.map((v) => (
           <line key={v} x1={0} x2={100} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         ))}
-      <polygon points={`0,44 ${market} 100,44`} fill={`url(#${fade})`} />
-      <polyline points={market} fill="none" stroke="var(--accent)" strokeWidth={full ? 2 : 1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-      {showCosts && (
-        <polyline points={coords(costs)} fill="none" stroke="var(--muted)" strokeWidth={1.2} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-      )}
+      <g key={drawn} data-draw={full ? "" : undefined}>
+        <polygon points={`0,44 ${market} 100,44`} fill={`url(#${fade})`} />
+        <polyline points={market} fill="none" stroke="var(--accent)" strokeWidth={full ? 2 : 1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        {showCosts && (
+          <polyline points={coords(costs)} fill="none" stroke="var(--muted)" strokeWidth={1.2} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+        )}
+      </g>
     </svg>
   );
 
@@ -157,7 +161,7 @@ export function PortfolioChart({
         <Box sx={{ position: "relative", height: PLOT_HEIGHT }}>
           {plot}
           {/* The latest value: a dot on the last point, ringed in the card colour. */}
-          <Box aria-hidden sx={{ position: "absolute", right: 0, top: at(values[values.length - 1]), width: 10, height: 10, borderRadius: "50%", bgcolor: "var(--accent)", border: "2px solid var(--panel)", boxSizing: "border-box", transform: "translate(50%, -50%)" }} />
+          <Box key={drawn} data-draw-end="" aria-hidden sx={{ position: "absolute", right: 0, top: at(values[values.length - 1]), width: 10, height: 10, borderRadius: "50%", bgcolor: "var(--accent)", border: "2px solid var(--panel)", boxSizing: "border-box", transform: "translate(50%, -50%)" }} />
         </Box>
         <Box />
         <Box aria-hidden sx={{ position: "relative", height: 20, mt: 1 }}>
