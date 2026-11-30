@@ -60,13 +60,13 @@ describe("AccountPage", () => {
     expect(screen.getByText("telegram-panel")).toBeInTheDocument();
   });
 
-  it("puts each part in a row of one sheet, with Sign out beside who is signed in", async () => {
+  it("puts each part in a card of its own, with Sign out beside who is signed in", async () => {
     renderFresh();
     const email = await screen.findByText("me@example.com");
 
-    expect(email.closest("[data-sheet-row]")).toContainElement(screen.getByRole("button", { name: /sign out/i }));
+    expect(email.closest("[data-settings-card]")).toContainElement(screen.getByRole("button", { name: /sign out/i }));
     expect(screen.getByRole("heading", { level: 2, name: "Profile" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Your data" }).closest("[data-sheet-row]")).toHaveTextContent("data-actions:me@example.com");
+    expect(screen.getByRole("heading", { level: 2, name: "Your data" }).closest("[data-settings-card]")).toHaveTextContent("data-actions:me@example.com");
   });
 
   it("on a computer leaves out the links the sidebar has and shows the password form open", async () => {

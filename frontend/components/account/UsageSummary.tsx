@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Alert, Box, Typography } from "@mui/material";
 import { nextResetDate, usageFraction, usageLevel, type Usage, type UsageDetail } from "@/lib/usage";
-import { SheetRow } from "@/components/ui/SettingsSheet";
+import { SettingsCard } from "@/components/ui/SettingsCard";
 
 const CUE = { ok: "", warn: "Near limit", limit: "At limit" } as const;
 
@@ -51,15 +51,14 @@ export function UsageSummary({ usage, now }: { usage: Usage; now?: Date }) {
   const resetDate = nextResetDate(now ?? initialNow);
   const atLimit = usageLevel(usage.analysis_runs) === "limit" || usageLevel(usage.chat_messages) === "limit";
   return (
-    <SheetRow title="Your usage" hint="This month&apos;s allowance.">
+    <SettingsCard title="Your usage" aside={<Typography sx={{ fontSize: "0.75rem", color: "var(--muted)" }}>Resets on {resetDate}</Typography>}>
       {atLimit && (
         <Alert severity="warning">
           You have used your monthly allowance. It resets on {resetDate}. Ask your administrator if you need more.
         </Alert>
       )}
-      <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)" }}>Resets on {resetDate}</Typography>
       <UsageRow label="Analysis runs" detail={usage.analysis_runs} />
       <UsageRow label="Chat messages" detail={usage.chat_messages} />
-    </SheetRow>
+    </SettingsCard>
   );
 }

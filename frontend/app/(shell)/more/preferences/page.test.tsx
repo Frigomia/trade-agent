@@ -85,7 +85,7 @@ describe("PreferencesPage", () => {
     expect(screen.getByText(/never change the score or the call/i)).toBeInTheDocument();
   });
 
-  it("is one sheet of rows, saying which changes apply at once", async () => {
+  it("is a card per section, saying which changes apply at once", async () => {
     renderFresh();
     await screen.findByRole("heading", { level: 2, name: "Risk tolerance" });
 

@@ -6,7 +6,7 @@ import useSWR from "swr";
 import { KeyRound, RefreshCw, Trash2 } from "lucide-react";
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Skeleton, Typography } from "@mui/material";
 import { ClaudeStateChip } from "@/components/claude/ClaudeStateChip";
-import { SheetRow } from "@/components/ui/SettingsSheet";
+import { SettingsCard } from "@/components/ui/SettingsCard";
 import { apiFetch } from "@/lib/api/client";
 import { useClaudeKey } from "@/lib/claudeKey";
 import { useAction } from "@/lib/useAction";
@@ -35,12 +35,7 @@ export function ClaudeKeyPanel() {
   const kind = status?.connected ? (status.needs_attention ? "warn" : "ok") : me?.role === "admin" ? "server" : "none";
 
   return (
-    <SheetRow title="Claude" hint="The key Chat and scans use." aria-busy={!ready && !failed}>
-      {ready && (
-        <Box>
-          <ClaudeStateChip kind={kind} />
-        </Box>
-      )}
+    <SettingsCard title="Claude" aside={ready && <ClaudeStateChip kind={kind} />} aria-busy={!ready && !failed}>
 
       {failed && (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
@@ -154,6 +149,6 @@ export function ClaudeKeyPanel() {
           </Button>
         </DialogActions>
       </Dialog>
-    </SheetRow>
+    </SettingsCard>
   );
 }

@@ -18,7 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ClaudeStateChip } from "@/components/claude/ClaudeStateChip";
-import { SheetRow } from "@/components/ui/SettingsSheet";
+import { SettingsCard } from "@/components/ui/SettingsCard";
 import { useTelegram, type TelegramPatch } from "@/lib/telegram";
 import { useAction } from "@/lib/useAction";
 
@@ -31,8 +31,7 @@ const NEW_TAB = "noopener,noreferrer";
 const muted = { fontSize: "0.75rem", color: "var(--muted)", lineHeight: 1.5 } as const;
 const linkSx = { color: "var(--accent)", textDecoration: "underline", textUnderlineOffset: "2px", overflowWrap: "anywhere" } as const;
 const stackSx = { display: "flex", flexDirection: "column", gap: 1.75, minWidth: 0 } as const;
-const HINT = "Short messages on weekday mornings.";
-// Beside the settings only where both fit in the row's controls column.
+// Beside the settings only where both fit in the wide column.
 const BESIDE = "@media (min-width: 1280px)";
 
 /** One decimal, 1 to 50: the same bounds the backend enforces. */
@@ -221,7 +220,7 @@ export function TelegramPanel() {
 
   if (!status) {
     return (
-      <SheetRow title="Telegram" hint={HINT} aria-busy={isLoading}>
+      <SettingsCard title="Telegram" aria-busy={isLoading}>
         {error ? (
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
             <Typography sx={{ fontSize: "0.8125rem", color: "var(--muted)" }}>Could not load your Telegram status.</Typography>
@@ -232,15 +231,15 @@ export function TelegramPanel() {
         ) : (
           <Skeleton variant="rounded" height={36} />
         )}
-      </SheetRow>
+      </SettingsCard>
     );
   }
 
   if (state === "unavailable") {
     return (
-      <SheetRow title="Telegram" hint={HINT}>
+      <SettingsCard title="Telegram">
         <Typography sx={muted}>Telegram is not available on this server.</Typography>
-      </SheetRow>
+      </SettingsCard>
     );
   }
 
@@ -250,18 +249,14 @@ export function TelegramPanel() {
   const planOn = pending.plan_reminder_enabled ?? status.plan_reminder_enabled;
 
   return (
-    <SheetRow
+    <SettingsCard
       ref={panelRef}
       title="Telegram"
-      hint={HINT}
+      aside={<ClaudeStateChip kind={blocked ? "warn" : linked ? "ok" : "none"} />}
       titleProps={state === "connected" || state === "blocked" ? { tabIndex: -1, "data-focus": "" } : undefined}
     >
       <Box sx={{ display: "grid", gap: 2.25, alignItems: "stretch", gridTemplateColumns: "minmax(0, 1fr)", [BESIDE]: { gridTemplateColumns: "minmax(0, 1fr) 270px" } }}>
         <Box sx={stackSx}>
-          <Box>
-            <ClaudeStateChip kind={blocked ? "warn" : linked ? "ok" : "none"} />
-          </Box>
-
           {state === "off" && (
             <>
               <Typography sx={{ fontSize: "0.8125rem", color: "var(--text2)" }}>{PITCH}</Typography>
@@ -434,6 +429,6 @@ export function TelegramPanel() {
           </Button>
         </DialogActions>
       </Dialog>
-    </SheetRow>
+    </SettingsCard>
   );
 }

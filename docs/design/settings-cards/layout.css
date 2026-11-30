@@ -1,0 +1,57 @@
+/* One card per section. Loads after ../settings-layout/layouts.css (frame and phone rules). */
+.fit.lay { gap: 16px; }
+.ac .panel.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; padding: 20px 24px; }
+.card > header h2 { margin: 0; font-size: var(--fs-lead); font-weight: 650; }
+.card > header small { display: block; margin-top: 3px; line-height: 1.5; }
+.cell { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+@media (min-width: 900px) { .cell.only-wide { display: grid; } }
+
+/* A part inside a new card loses its own card. */
+.bare { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.ac .bare .panel:not(.pv) { border: 0; background: none; box-shadow: none; padding: 0; }
+.ac .card:not(.keep-head) .bare .panel > h2, .ac .card:not(.keep-head) .bare .ph > h2 { display: none; }
+.ac .bare .pv { background: var(--track); box-shadow: none; }
+.who2 { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.who2 > .panel { flex: 1 1 200px; min-width: 0; }
+.ac .who2 > .btn { width: auto !important; margin-left: auto; }
+.drows .panel { display: flex !important; flex-wrap: wrap; gap: 8px; }
+.drows .drow { width: auto; border: 1px solid var(--line); padding: 0 14px; }
+.across { grid-template-columns: auto minmax(0, 1fr) !important; align-items: center; column-gap: 32px !important; }
+.pw3 form.panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pw3 form.panel > h2, .pw3 form.panel .acts { grid-column: 1 / -1; }
+.ac .panel.rowcard { padding: 2px 20px; }
+.card .swp h2 { font-size: var(--fs-lead); }
+.tgcard .tg3 { grid-template-columns: minmax(0, 1fr); }
+.tgcard.beside .tg3 { grid-template-columns: minmax(0, 1fr) 270px; }
+
+/* B */
+.main-side { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+.col2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; }
+.stick { position: sticky; top: 16px; }
+.stick .savebar { position: static; flex-wrap: wrap; }
+.stick .savebar .st { flex: 1 1 100%; }
+.stick .savebar .btn { flex: 1; }
+.main-side aside .pw3 form.panel { grid-template-columns: minmax(0, 1fr); }
+.main-side aside .across { grid-template-columns: minmax(0, 1fr) !important; }
+
+@media (max-width: 1180px) {
+  .main-side { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .stick { position: static; }
+  .tgcard .tg3, .tgcard.beside .tg3 { grid-template-columns: minmax(0, 1fr); }
+  .pw3 form.panel { grid-template-columns: minmax(0, 1fr); }
+  .across { grid-template-columns: minmax(0, 1fr) !important; row-gap: 14px; }
+}
+@media (max-width: 899px) {
+  .ac .panel.card { padding: 16px; }
+  .ac .panel.rowcard { padding: 2px 16px; }
+}
+
+/* On a phone the cards keep the order the app has today, whichever column holds them on a computer. */
+@media (max-width: 899px) {
+  .main-side .col2 { display: contents; }
+  .profile-card { order: -2; }
+  .tgcard { order: 1; }
+  .links-cell { order: 2; }
+  .pw-cell { order: 3; }
+  .data-card { order: 4; }
+}

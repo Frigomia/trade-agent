@@ -255,8 +255,10 @@ caps its width (an empty-state card 560px; prose 46 to 72 characters). The right
 on a company page sits beside the evidence on desktop; on a phone it becomes a bar of actions above
 the tab bar.
 
-Preferences and Account are one panel of rows: the row's name and a short explanation on the left
-(320px) and its controls on the right, divided by hairlines; below 1180px a row stacks.
+Preferences and Account give each section its own card, with its name (and state, at the right)
+above its controls. From 1180px they are a wide column and a 380px side column (on Preferences the
+side column holds the save bar and the settings that apply at once, and stays in view); below that
+one column in the order a phone reads.
 
 From 1180px a list page puts two things side by side: Users keeps the person's panel beside the
 table (a drawer below that), Usage and limits has a 300px rail (this month, default limits) beside
