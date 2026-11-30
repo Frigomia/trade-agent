@@ -9,6 +9,23 @@ function chart(curve = CURVE) {
   return render(<BacktestChart curve={curve} startDate="2023-01-02" endDate="2026-09-30" />);
 }
 
+describe("BacktestChart draw-in", () => {
+  it("draws both lines and the fill together, and replays only for a new result", () => {
+    const { container, rerender } = chart();
+    const series = () => container.querySelector("[data-draw]")!;
+    const before = series();
+    expect(before.querySelectorAll("path")).toHaveLength(3);
+    expect(before.querySelector("line, circle")).toBeNull();
+
+    fireEvent.keyDown(screen.getByRole("img", { name: NAME }), { key: "ArrowRight" });
+    rerender(<BacktestChart curve={{ ...CURVE }} startDate="2023-01-02" endDate="2026-09-30" />);
+    expect(series()).toBe(before);
+
+    rerender(<BacktestChart curve={{ ...CURVE, strategy: [10000, 9000, 9500] }} startDate="2023-01-02" endDate="2026-09-30" />);
+    expect(series()).not.toBe(before);
+  });
+});
+
 function fakeRect(el: Element) {
   vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
     left: 0, top: 0, right: 360, bottom: 200, width: 360, height: 200, x: 0, y: 0, toJSON: () => ({}),

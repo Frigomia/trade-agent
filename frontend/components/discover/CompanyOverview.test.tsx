@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import type { CompanyOverviewData } from "@/lib/api/discover-types";
 
@@ -43,6 +43,14 @@ describe("CompanyOverview", () => {
     expect(await screen.findByText("Price history is unavailable. No values have been guessed.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Halden Systems" })).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /Price chart/ })).not.toBeInTheDocument();
+  });
+  it("keeps the old chart and the range control while a new range loads", async () => {
+    show();
+    await screen.findByRole("img", { name: /Price chart/ });
+    apiFetch.mockImplementation(() => new Promise(() => {}));
+    fireEvent.click(screen.getByRole("button", { name: "1Y" }));
+    expect(screen.getByRole("img", { name: /Price chart/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "1Y" })).toHaveAttribute("aria-pressed", "true");
   });
   it("opens only an actual saved report", async () => {
     show({ ...data, company: { ...data.company, report_id: 42, status: "analyzed" } });
