@@ -17,7 +17,8 @@ import { createClient } from "@/lib/supabase/client";
 import type { Usage } from "@/lib/usage";
 import { useAction } from "@/lib/useAction";
 import { Avatar } from "@/components/ui/Avatar";
-import { Sheet, SheetRow } from "@/components/ui/SettingsSheet";
+import { SettingsCard } from "@/components/ui/SettingsCard";
+import { AccountColumns } from "@/components/ui/SettingsLayout";
 import { AccountSkeleton } from "@/components/skeletons/AccountSkeleton";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { BACKTEST_LABEL } from "@/components/shell/navItems";
@@ -93,69 +94,77 @@ export default function AccountPage() {
       {meError && <Alert severity="error">Could not load your account.</Alert>}
       {!meError && !me && <AccountSkeleton />}
       {!meError && me?.email && (
-        <Sheet>
-          <SheetRow title="Profile">
-            <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.75 }}>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.75, flex: "1 1 220px", minWidth: 0 }}>
-                <Avatar email={me.email} size={48} />
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)" }}>Signed in as</Typography>
-                  <Typography sx={{ fontSize: "0.9375rem", fontWeight: 650, overflowWrap: "anywhere" }}>{me.email}</Typography>
+        <AccountColumns
+          profile={
+            <SettingsCard title="Profile">
+              <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.75 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.75, flex: "1 1 220px", minWidth: 0 }}>
+                  <Avatar email={me.email} size={48} />
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)" }}>Signed in as</Typography>
+                    <Typography sx={{ fontSize: "0.9375rem", fontWeight: 650, overflowWrap: "anywhere" }}>{me.email}</Typography>
+                  </Box>
                 </Box>
+                <Button variant="outlined" startIcon={<LogOut size={18} />} onClick={handleSignOut} disabled={submitting} sx={{ ml: "auto" }}>
+                  Sign out
+                </Button>
               </Box>
-              <Button variant="outlined" startIcon={<LogOut size={18} />} onClick={handleSignOut} disabled={submitting} sx={{ ml: "auto" }}>
-                Sign out
-              </Button>
-            </Box>
-            {error && <Alert severity="error">{error}</Alert>}
-          </SheetRow>
-          {usage && <UsageSummary usage={usage} />}
-          {usageError && (
-            <SheetRow title="Your usage">
-              <Alert severity="error">Could not load your usage.</Alert>
-            </SheetRow>
-          )}
-          <ClaudeKeyPanel />
-          <TelegramPanel />
-          {/* A computer has these in the sidebar, and room to show the password form. */}
-          {!isDesktop && (
+              {error && <Alert severity="error">{error}</Alert>}
+            </SettingsCard>
+          }
+          main={
             <>
-              <SheetRow title="More">
-                <Box component="nav" aria-label="Account links">
-                  {LINKS.map((l) => (
-                    <SettingsRow key={l.href} icon={l.icon} label={l.label} component={Link} href={l.href} />
-                  ))}
-                </Box>
-              </SheetRow>
-              <SheetRow sx={{ py: 0.5 }}>
-                <Box>
-                  <SettingsRow
-                    icon={Lock}
-                    label="Change password"
-                    component="button"
-                    type="button"
-                    aria-expanded={passwordOpen}
-                    onClick={() => setPasswordOpen((open) => !open)}
-                    open={passwordOpen}
-                  />
-                  {passwordOpen && (
-                    <Box sx={{ pb: 2 }}>
-                      <ChangePasswordForm />
-                    </Box>
-                  )}
-                </Box>
-              </SheetRow>
+              {usage && <UsageSummary usage={usage} />}
+              {usageError && (
+                <SettingsCard title="Your usage">
+                  <Alert severity="error">Could not load your usage.</Alert>
+                </SettingsCard>
+              )}
+              <ClaudeKeyPanel />
+              <TelegramPanel />
             </>
-          )}
-          {isDesktop && (
-            <SheetRow title="Change password">
-              <ChangePasswordForm />
-            </SheetRow>
-          )}
-          <SheetRow title="Your data" hint="Export, import or delete what you entered.">
-            <DataActions email={me.email} />
-          </SheetRow>
-        </Sheet>
+          }
+          rest={
+            <>
+              {/* A computer has these links in the sidebar, and room to show the password form. */}
+              {!isDesktop && (
+                <>
+                  <SettingsCard component="nav" aria-label="Account links" sx={{ py: 0.25, gap: 0 }}>
+                    {LINKS.map((l) => (
+                      <SettingsRow key={l.href} icon={l.icon} label={l.label} component={Link} href={l.href} />
+                    ))}
+                  </SettingsCard>
+                  <SettingsCard sx={{ py: 0.25, gap: 0 }}>
+                    <Box>
+                      <SettingsRow
+                        icon={Lock}
+                        label="Change password"
+                        component="button"
+                        type="button"
+                        aria-expanded={passwordOpen}
+                        onClick={() => setPasswordOpen((open) => !open)}
+                        open={passwordOpen}
+                      />
+                      {passwordOpen && (
+                        <Box sx={{ pb: 2 }}>
+                          <ChangePasswordForm />
+                        </Box>
+                      )}
+                    </Box>
+                  </SettingsCard>
+                </>
+              )}
+              {isDesktop && (
+                <SettingsCard title="Change password">
+                  <ChangePasswordForm />
+                </SettingsCard>
+              )}
+              <SettingsCard title="Your data" hint="Export, import or delete what you entered.">
+                <DataActions email={me.email} />
+              </SettingsCard>
+            </>
+          }
+        />
       )}
     </Box>
   );
