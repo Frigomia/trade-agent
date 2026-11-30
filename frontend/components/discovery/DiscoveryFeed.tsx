@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Alert, Box, Button, Typography } from "@mui/material";
 import { ChevronRight } from "lucide-react";
 import type { DiscoveryIdeas, DiscoveryJob } from "@/lib/api/discovery-types";
-import { commonQuoteDay, isEarlier, runsExhausted, splitIdeas } from "@/lib/discovery";
+import { commonQuoteDay, IDEA_GRID, isEarlier, runsExhausted, splitIdeas } from "@/lib/discovery";
 import type { UsageDetail } from "@/lib/usage";
 import { DiscoverySkeleton } from "@/components/skeletons/DiscoverySkeleton";
 import { OpportunityCard } from "./OpportunityCard";
@@ -112,7 +112,7 @@ export function DiscoveryFeed({ ideas, loadError, job, running, startError, prog
                   </Button>
                 )}
               </Box>
-              <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(3, minmax(0, 1fr))" } }}>
+              <Box sx={IDEA_GRID}>
                 {[...others, ...extra].map((rec) => (
                   <OpportunityCard key={rec.id} rec={rec} earlier={isEarlier(rec, scan)} />
                 ))}

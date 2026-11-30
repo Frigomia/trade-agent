@@ -114,6 +114,12 @@ export function scanCounts(scan: ScanRun): string[] {
 export const clampLines = (lines: number) =>
   ({ display: "-webkit-box", WebkitLineClamp: lines, WebkitBoxOrient: "vertical", overflow: "hidden" }) as const;
 
+/** The other ideas' cards: at most three in a row, and fewer before one gets narrower than 260px. */
+export const IDEA_GRID = { display: "grid", gap: 2, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, max(260px, (100% - 32px) / 3)), 1fr))" } as const;
+
+/** An idea card wide enough for its quote beside the name. The card's own width, not the window's. */
+export const IDEA_ROOMY = "@container (min-width: 420px)";
+
 /** No scan runs left this month. A limit of zero means no runs at all: the server refuses the first. */
 export function runsExhausted(usage: { used: number; limit: number } | undefined): boolean {
   return !!usage && usage.used >= usage.limit;

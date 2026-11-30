@@ -1,16 +1,17 @@
 import { Box } from "@mui/material";
 import { Bone, Loading } from "@/components/ui/Placeholder";
+import { IDEA_GRID, IDEA_ROOMY } from "@/lib/discovery";
 import { Lines, Row, SkeletonPanel } from "./parts";
 
-/** An idea's logo, name and price, as both idea cards lead with. */
-function IdeaHead({ logo }: { logo: string }) {
+/** An idea's logo, name and price, as both idea cards lead with. In a card the price drops by the card's width. */
+function IdeaHead({ logo, card = false }: { logo: string; card?: boolean }) {
   return (
-    <Row sx={{ flexWrap: { xs: "wrap", sm: "nowrap" } }}>
+    <Row sx={{ flexWrap: card ? "wrap" : { xs: "wrap", sm: "nowrap" }, ...(card && { [IDEA_ROOMY]: { flexWrap: "nowrap" } }) }}>
       <Bone w={logo} h={logo} />
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Lines widths={["70%", "45%"]} />
       </Box>
-      <Box sx={{ display: "grid", gap: 1, width: { xs: "100%", sm: "7rem" }, justifyItems: { sm: "end" } }}>
+      <Box sx={{ display: "grid", gap: 1, ...(card ? { width: "100%", [IDEA_ROOMY]: { width: "7rem", justifyItems: "end" } } : { width: { xs: "100%", sm: "7rem" }, justifyItems: { sm: "end" } }) }}>
         <Bone w="7rem" h="1.5rem" />
         <Bone w="5rem" />
       </Box>
@@ -59,10 +60,10 @@ export function DiscoverySkeleton() {
         <Bone w="9rem" h="1.75rem" />
       </SkeletonPanel>
       <Bone w="11rem" h="1rem" sx={{ mt: 1 }} />
-      <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(3, minmax(0, 1fr))" } }}>
+      <Box sx={IDEA_GRID}>
         {[0, 1, 2].map((card) => (
-          <SkeletonPanel key={card}>
-            <IdeaHead logo="2.5rem" />
+          <SkeletonPanel key={card} sx={{ containerType: "inline-size" }}>
+            <IdeaHead logo="2.5rem" card />
             <Chips />
             <Lines widths={["100%", "92%", "80%", "60%"]} />
             <Row sx={{ justifyContent: "space-between" }}>
