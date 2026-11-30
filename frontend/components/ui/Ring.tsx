@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Box } from "@mui/material";
 
 /**
- * The empty-state ring (docs/design/empty-states, direction C). "done" is a solid emerald ring for
+ * The empty-state ring. "done" is a solid emerald ring for
  * a finished state; "idle" is a quiet track with a dotted tick ring for something that is still
  * waiting. A soft emerald glow sits behind it, the product's one light.
  */

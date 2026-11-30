@@ -1971,7 +1971,7 @@ just believed done.
       "conflated" premise was stale — the code and §7 already kept them
       apart
 - [x] Deliberate responsive/mobile pass — every screen has a phone layout and the
-      main ones a desktop layout, checked against `docs/design/mockups/`
+      main ones a desktop layout
 
 **Testing**
 - [x] Unit tests for the deterministic logic — `fundamental.py` (3 tests),
