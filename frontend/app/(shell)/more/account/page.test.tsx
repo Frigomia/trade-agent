@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { SWRConfig } from "swr";
 
+// useMediaQuery(up "md") is true on a computer; each test starts on a phone.
+let desktop = false;
+vi.mock("@mui/material", async (orig) => ({ ...(await orig<typeof import("@mui/material")>()), useMediaQuery: () => desktop }));
 const mutateMock = vi.fn();
 vi.mock("swr", async (orig) => ({ ...(await orig<typeof import("swr")>()), mutate: (...a: unknown[]) => mutateMock(...a) }));
 const apiFetch = vi.fn();
@@ -33,6 +36,7 @@ describe("AccountPage", () => {
     signOut.mockReset();
     mutateMock.mockReset();
     push.mockReset();
+    desktop = false;
     apiFetch.mockImplementation(async (path: string) =>
       path === "/me"
         ? { email: "me@example.com", role: "user", status: "active" }
@@ -54,6 +58,26 @@ describe("AccountPage", () => {
     expect(screen.getByText("data-actions:me@example.com")).toBeInTheDocument();
     expect(screen.getByText("claude-key-panel")).toBeInTheDocument();
     expect(screen.getByText("telegram-panel")).toBeInTheDocument();
+  });
+
+  it("puts each part in a row of one sheet, with Sign out beside who is signed in", async () => {
+    renderFresh();
+    const email = await screen.findByText("me@example.com");
+
+    expect(email.closest("[data-sheet-row]")).toContainElement(screen.getByRole("button", { name: /sign out/i }));
+    expect(screen.getByRole("heading", { level: 2, name: "Profile" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Your data" }).closest("[data-sheet-row]")).toHaveTextContent("data-actions:me@example.com");
+  });
+
+  it("on a computer leaves out the links the sidebar has and shows the password form open", async () => {
+    desktop = true;
+    renderFresh();
+    await screen.findByText("me@example.com");
+
+    expect(screen.queryByRole("navigation", { name: "Account links" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Change password" })).toBeInTheDocument();
+    expect(screen.getByText("change-password")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /change password/i })).not.toBeInTheDocument();
   });
 
   it("signs out and returns to login", async () => {

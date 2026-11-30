@@ -31,6 +31,9 @@ function Notes({ lines }: { lines: string[] }) {
   );
 }
 
+// A whole line, after the buttons.
+const BELOW = { order: 1, flexBasis: "100%" } as const;
+
 export function ImportData() {
   const { run, submitting, error, setError } = useAction();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -76,7 +79,8 @@ export function ImportData() {
   }
 
   return (
-    <Box sx={{ display: "grid", gap: 1.5 }}>
+    // No box of its own: the button joins the line of data actions, and what follows it wraps below.
+    <Box sx={{ display: "contents" }}>
       <input
         ref={inputRef}
         data-testid="import-file"
@@ -86,16 +90,15 @@ export function ImportData() {
         onChange={handleChoose}
       />
       <Button
-        variant="text"
+        variant="outlined"
         startIcon={<Upload size={18} />}
         onClick={() => inputRef.current?.click()}
         disabled={submitting}
-        sx={{ justifyContent: "flex-start", "&.MuiButton-colorPrimary": { color: "var(--text)" } }}
       >
         Import my data
       </Button>
       {preview && (
-        <Box sx={{ display: "grid", gap: 1.5 }}>
+        <Box sx={{ ...BELOW, display: "grid", gap: 1.5 }}>
           <Typography sx={{ fontSize: "0.875rem" }}>This file will restore:</Typography>
           <CountList result={preview} />
           <Notes lines={preview.skipped} />
@@ -110,13 +113,17 @@ export function ImportData() {
         </Box>
       )}
       {result && (
-        <Box sx={{ display: "grid", gap: 1 }}>
+        <Box sx={{ ...BELOW, display: "grid", gap: 1 }}>
           <Typography sx={{ fontSize: "0.875rem" }}>Restored:</Typography>
           <CountList result={result} />
           <Notes lines={[...result.skipped, ...result.next_steps]} />
         </Box>
       )}
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && (
+        <Alert severity="error" sx={BELOW}>
+          {error}
+        </Alert>
+      )}
     </Box>
   );
 }

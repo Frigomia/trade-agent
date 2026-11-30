@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import { createClient } from "@/lib/supabase/client";
 import { useAction } from "@/lib/useAction";
+import { SIDE_BY_SIDE } from "@/components/ui/SettingsSheet";
 
 export const MIN_PASSWORD = 8;
 
@@ -59,36 +60,33 @@ export function ChangePasswordForm() {
 
   return (
     <Box component="form" onSubmit={handleSubmit}>
-      <Typography variant="h6" component="h2" sx={{ fontWeight: 650 }}>
-        Change password
-      </Typography>
-      <TextField
-        label="Current password"
-        type="password"
-        value={current}
-        onChange={(e) => setCurrent(e.target.value)}
-        slotProps={{ htmlInput: { autoComplete: "current-password" } }}
-        fullWidth
-        margin="normal"
-      />
-      <TextField
-        label="New password"
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        slotProps={{ htmlInput: { autoComplete: "new-password" } }}
-        fullWidth
-        margin="normal"
-      />
-      <TextField
-        label="Confirm new password"
-        type="password"
-        value={confirm}
-        onChange={(e) => setConfirm(e.target.value)}
-        slotProps={{ htmlInput: { autoComplete: "new-password" } }}
-        fullWidth
-        margin="normal"
-      />
+      {/* Three fields side by side where the row has room for them. */}
+      <Box sx={{ display: "grid", columnGap: 1.5, rowGap: 2, gridTemplateColumns: "minmax(0, 1fr)", [SIDE_BY_SIDE]: { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" } }}>
+        <TextField
+          label="Current password"
+          type="password"
+          value={current}
+          onChange={(e) => setCurrent(e.target.value)}
+          slotProps={{ htmlInput: { autoComplete: "current-password" } }}
+          fullWidth
+        />
+        <TextField
+          label="New password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          slotProps={{ htmlInput: { autoComplete: "new-password" } }}
+          fullWidth
+        />
+        <TextField
+          label="Confirm new password"
+          type="password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          slotProps={{ htmlInput: { autoComplete: "new-password" } }}
+          fullWidth
+        />
+      </Box>
       {error && (
         <Alert severity="error" sx={{ mt: 1 }}>
           {error}

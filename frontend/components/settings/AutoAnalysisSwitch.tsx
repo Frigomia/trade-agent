@@ -66,7 +66,7 @@ export function AutoAnalysisSwitch({ saved, onSaved, kind = "analysis" }: { save
     <Box>
       <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 2 }}>
         <Box>
-          <Typography id={`${field}-label`} variant="subtitle2" component="h2" sx={{ fontSize: "0.9375rem" }}>
+          <Typography id={`${field}-label`} variant="subtitle2" component="h3" sx={{ fontSize: "0.9375rem" }}>
             {label}
           </Typography>
           <Typography id={`${field}-hint`} sx={{ fontSize: "0.75rem", color: "var(--muted)", lineHeight: 1.5, mt: 0.5 }}>

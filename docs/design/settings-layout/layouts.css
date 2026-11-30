@@ -1,0 +1,67 @@
+/* Preferences and Account on a wide screen: settings rows. Loads after account/acct.css. */
+body { align-items: stretch; padding: 20px; }
+.tag { width: auto; }
+.sample { display: none; }
+.frame { width: 100%; }
+/* The app caps the page at 1440px and centres it beside the sidebar. */
+.fit { width: 100%; max-width: 1392px; margin: 0 auto; display: grid; gap: 20px; align-content: start; }
+.fit, .brow > div, .ac .panel.sheet, .pw .panel.sheet { grid-template-columns: minmax(0, 1fr); }
+.lay .panel { min-width: 0; }
+.lay .seg3.wide button { text-align: center; justify-content: center; }
+.ac .idn2, .ac .panel.idn2 { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.idn2 > .panel { flex: 1 1 220px; min-width: 0; }
+.only-narrow { display: none; }
+.idn2 .panel { border: 0; background: none; box-shadow: none; padding: 0; }
+.idn2 > .btn { margin-left: auto; width: auto !important; }
+
+/* B: label column and control column, one sheet per page */
+.sheet { padding: 4px 28px !important; gap: 0 !important; }
+.brow { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 32px; padding: 22px 0; border-top: 1px solid var(--line); }
+.brow:first-child { border-top: 0; }
+.brow > header h2 { margin: 0; font-size: var(--fs-lead); font-weight: 650; }
+.brow > header small { display: block; margin-top: 4px; line-height: 1.5; max-width: 34ch; }
+.brow > div { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.brow .panel:not(.pv) { border: 0; background: none; box-shadow: none; padding: 0 !important; }
+.brow .panel > h2, .brow .panel > .hd, .brow .ph > h2 { display: none; }
+.brow .ph { justify-content: flex-start; }
+.brow .ph > h2 + * { margin-left: 0; }
+.brow .pv { background: var(--track); box-shadow: none; }
+.brow form.panel { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+.brow form.panel .acts { grid-column: 1 / -1; }
+.brow .drows { display: flex; gap: 8px; flex-wrap: wrap; }
+.brow .drows .panel { display: flex !important; flex-wrap: wrap; gap: 8px; }
+.brow .drows .drow { width: auto; border: 1px solid var(--line); padding: 0 14px; }
+
+@media (max-width: 1180px) {
+  .brow { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .brow form.panel { grid-template-columns: minmax(0, 1fr); }
+  .brow .tg3 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  .frame { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .main { padding: 16px; }
+  /* The phone, as the app has it today: link rows, the password folded into a row, 44px controls. */
+  .lay .only-narrow { display: grid; }
+  .lay .only-wide { display: none; }
+  .sheet { padding: 4px 16px !important; }
+  .lay .brow.only-narrow { padding: 4px 0; }
+  .lay .btn, .lay .seg3.wide button, .lay .tag2 { min-height: 44px; }
+  .lay .tag2 button { width: 36px; height: 36px; }
+  .lay .seg3.wide button { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+  .lay .tags { flex-wrap: wrap; }
+  .lay .addrow .inp { flex: 1 1 0; width: auto; min-width: 0; }
+  .lay .addrow input { width: 100%; min-width: 0; }
+  .lay .urow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l c" "b b"; }
+  .lay .urow > span:first-child { grid-area: l; }
+  .lay .urow .bar { grid-area: b; }
+  .lay .urow .cnt { grid-area: c; }
+  .lay .pair, .lay .pair > div { min-width: 0; }
+  .lay .pair > div { flex: 1 1 100%; }
+  .lay .pair .fld { flex: 1 1 100%; min-width: 0; }
+  .lay .pair .inp { width: 100%; min-width: 0; }
+  .lay .pair input { width: 100%; min-width: 0; }
+  .lay .savebar { flex-wrap: wrap; bottom: 8px; }
+  .lay .savebar .st { flex: 1 1 100%; }
+  .lay .savebar .btn { flex: 1; }
+}

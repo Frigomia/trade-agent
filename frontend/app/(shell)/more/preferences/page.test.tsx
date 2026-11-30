@@ -85,6 +85,29 @@ describe("PreferencesPage", () => {
     expect(screen.getByText(/never change the score or the call/i)).toBeInTheDocument();
   });
 
+  it("is one sheet of rows, saying which changes apply at once", async () => {
+    renderFresh();
+    await screen.findByRole("heading", { level: 2, name: "Risk tolerance" });
+
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(
+      ["Risk tolerance", "Sectors to avoid", "Notes", "Contribution plan", "Appearance", "Automation"],
+    );
+    expect(screen.getByText("Applies at once.")).toBeInTheDocument();
+    expect(screen.getByText("Each switch applies at once.")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(2);
+  });
+
+  it("spreads the segments of both wide controls over the row", async () => {
+    renderFresh();
+    await screen.findByRole("heading", { level: 2, name: "Risk tolerance" });
+
+    for (const name of ["Risk tolerance", "Appearance"]) {
+      for (const button of within(screen.getByRole("group", { name })).getAllByRole("button")) {
+        expect(getComputedStyle(button).flexGrow).toBe("1");
+      }
+    }
+  });
+
   it("adds a sector once even with different case and stray spaces", async () => {
     renderFresh();
     await screen.findByText("Energy");

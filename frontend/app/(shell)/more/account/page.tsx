@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Usage } from "@/lib/usage";
 import { useAction } from "@/lib/useAction";
 import { Avatar } from "@/components/ui/Avatar";
-import { Panel } from "@/components/ui/Panel";
+import { Sheet, SheetRow } from "@/components/ui/SettingsSheet";
 import { AccountSkeleton } from "@/components/skeletons/AccountSkeleton";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { BACKTEST_LABEL } from "@/components/shell/navItems";
@@ -93,67 +93,69 @@ export default function AccountPage() {
       {meError && <Alert severity="error">Could not load your account.</Alert>}
       {!meError && !me && <AccountSkeleton />}
       {!meError && me?.email && (
-        <Box sx={{ display: "grid", gap: 2, maxWidth: 680, gridTemplateColumns: "minmax(0, 1fr)", alignItems: "start", "@media (min-width: 1280px)": { maxWidth: 1040, gridTemplateColumns: "minmax(0, 1fr) 340px" } }}>
-          <Box sx={{ display: "grid", gap: 2 }}>
-          <Panel sx={{ p: "18px 20px", display: "flex", alignItems: "center", gap: 1.75 }}>
-            <Avatar email={me.email} size={48} />
-            <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)" }}>Signed in as</Typography>
-              <Typography sx={{ fontSize: "0.9375rem", fontWeight: 650, overflowWrap: "anywhere" }}>{me.email}</Typography>
+        <Sheet>
+          <SheetRow title="Profile">
+            <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.75 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1.75, flex: "1 1 220px", minWidth: 0 }}>
+                <Avatar email={me.email} size={48} />
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)" }}>Signed in as</Typography>
+                  <Typography sx={{ fontSize: "0.9375rem", fontWeight: 650, overflowWrap: "anywhere" }}>{me.email}</Typography>
+                </Box>
+              </Box>
+              <Button variant="outlined" startIcon={<LogOut size={18} />} onClick={handleSignOut} disabled={submitting} sx={{ ml: "auto" }}>
+                Sign out
+              </Button>
             </Box>
-          </Panel>
-          {usage && (
-            <Panel sx={{ p: "18px 20px" }}>
-              <UsageSummary usage={usage} />
-            </Panel>
+            {error && <Alert severity="error">{error}</Alert>}
+          </SheetRow>
+          {usage && <UsageSummary usage={usage} />}
+          {usageError && (
+            <SheetRow title="Your usage">
+              <Alert severity="error">Could not load your usage.</Alert>
+            </SheetRow>
           )}
-          {usageError && <Alert severity="error">Could not load your usage.</Alert>}
           <ClaudeKeyPanel />
           <TelegramPanel />
-          <Panel component="nav" aria-label="Account links" sx={{ p: "2px 20px" }}>
-            {LINKS.map((l) => (
-              <SettingsRow key={l.href} icon={l.icon} label={l.label} component={Link} href={l.href} />
-            ))}
-          </Panel>
-          </Box>
-          <Box sx={{ display: "grid", gap: 2 }}>
-          {isDesktop ? (
-            <Panel sx={{ p: "18px 20px" }}>
-              <ChangePasswordForm />
-            </Panel>
-          ) : (
-            <Panel sx={{ p: "2px 20px" }}>
-              <SettingsRow
-                icon={Lock}
-                label="Change password"
-                component="button"
-                type="button"
-                aria-expanded={passwordOpen}
-                onClick={() => setPasswordOpen((open) => !open)}
-                open={passwordOpen}
-              />
-              {passwordOpen && (
-                <Box sx={{ pb: 2 }}>
-                  <ChangePasswordForm />
+          {/* A computer has these in the sidebar, and room to show the password form. */}
+          {!isDesktop && (
+            <>
+              <SheetRow title="More">
+                <Box component="nav" aria-label="Account links">
+                  {LINKS.map((l) => (
+                    <SettingsRow key={l.href} icon={l.icon} label={l.label} component={Link} href={l.href} />
+                  ))}
                 </Box>
-              )}
-            </Panel>
+              </SheetRow>
+              <SheetRow sx={{ py: 0.5 }}>
+                <Box>
+                  <SettingsRow
+                    icon={Lock}
+                    label="Change password"
+                    component="button"
+                    type="button"
+                    aria-expanded={passwordOpen}
+                    onClick={() => setPasswordOpen((open) => !open)}
+                    open={passwordOpen}
+                  />
+                  {passwordOpen && (
+                    <Box sx={{ pb: 2 }}>
+                      <ChangePasswordForm />
+                    </Box>
+                  )}
+                </Box>
+              </SheetRow>
+            </>
           )}
-          <Panel sx={{ p: "8px 12px" }}>
+          {isDesktop && (
+            <SheetRow title="Change password">
+              <ChangePasswordForm />
+            </SheetRow>
+          )}
+          <SheetRow title="Your data" hint="Export, import or delete what you entered.">
             <DataActions email={me.email} />
-          </Panel>
-          <Button
-            variant="outlined"
-            fullWidth
-            startIcon={<LogOut size={18} />}
-            onClick={handleSignOut}
-            disabled={submitting}
-          >
-            Sign out
-          </Button>
-          {error && <Alert severity="error">{error}</Alert>}
-          </Box>
-        </Box>
+          </SheetRow>
+        </Sheet>
       )}
     </Box>
   );

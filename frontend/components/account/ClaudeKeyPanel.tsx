@@ -6,7 +6,7 @@ import useSWR from "swr";
 import { KeyRound, RefreshCw, Trash2 } from "lucide-react";
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Skeleton, Typography } from "@mui/material";
 import { ClaudeStateChip } from "@/components/claude/ClaudeStateChip";
-import { Panel } from "@/components/ui/Panel";
+import { SheetRow } from "@/components/ui/SettingsSheet";
 import { apiFetch } from "@/lib/api/client";
 import { useClaudeKey } from "@/lib/claudeKey";
 import { useAction } from "@/lib/useAction";
@@ -35,13 +35,12 @@ export function ClaudeKeyPanel() {
   const kind = status?.connected ? (status.needs_attention ? "warn" : "ok") : me?.role === "admin" ? "server" : "none";
 
   return (
-    <Panel sx={{ p: "18px 20px", display: "grid", gap: 1.5 }} aria-busy={!ready && !failed}>
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
-        <Typography component="h2" sx={{ fontSize: "0.9375rem", fontWeight: 650 }}>
-          Claude
-        </Typography>
-        {ready && <ClaudeStateChip kind={kind} />}
-      </Box>
+    <SheetRow title="Claude" hint="The key Chat and scans use." aria-busy={!ready && !failed}>
+      {ready && (
+        <Box>
+          <ClaudeStateChip kind={kind} />
+        </Box>
+      )}
 
       {failed && (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
@@ -155,6 +154,6 @@ export function ClaudeKeyPanel() {
           </Button>
         </DialogActions>
       </Dialog>
-    </Panel>
+    </SheetRow>
   );
 }
