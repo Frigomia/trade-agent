@@ -34,8 +34,7 @@ MIN_CORE_METRICS = 3
 # A last close older than this many calendar days is an unreliable price (plan section 4.1).
 # INTERIM: a calendar-day proxy, not exchange-session aware (holidays differ by exchange). It is a
 # validation aid for this script and must not become the production freshness rule: Phase 4 has to
-# measure freshness in trading sessions of each security's own exchange. Tracked in
-# docs/superpowers/specs/universe-candidate-audit.md.
+# measure freshness in trading sessions of each security's own exchange.
 STALE_DAYS = 5
 
 # Region targets from the plan (targets, not quotas).
@@ -53,7 +52,7 @@ _NAME_NOISE = frozenset(
     "ltd nv oyj plc sa se spa the".split()
 )
 
-# The fund fields the spike (docs/superpowers/specs/2026-11-16-etf-yahoo-fields.md) counts.
+# The fund fields whose coverage the report counts.
 ETF_FIELDS = ("category", "netExpenseRatio", "totalAssets", "fundInceptionDate")
 
 # yfinance quoteType -> the universe file's asset_type

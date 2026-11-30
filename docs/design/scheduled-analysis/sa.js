@@ -1,5 +1,5 @@
 /* Renders one direction (a | b | c) of the scheduled-analysis UI from the same copy.
-   Copy is from docs/superpowers/specs/2026-10-06-scheduled-analysis-design.md (verbatim). */
+   Copy is from the approved design (verbatim). */
 const K={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',alert:'<path d="M12 8v5M12 16.5v.01"/><path d="M10.3 4.3L2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
 const k=(n,x='')=>`<svg class="i ${x}" viewBox="0 0 24 24">${K[n]}</svg>`;
 const D=window.DIR||'a';

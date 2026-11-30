@@ -153,9 +153,6 @@ What it does, its exit codes, and copy-paste triggers are in
   agent design, deployment.
 - [docs/RUNBOOK.md](docs/RUNBOOK.md) — first deploy, manual checks, rollback, backup restore and
   where each secret lives.
-- [docs/superpowers/specs/](docs/superpowers/specs/) and
-  [docs/superpowers/plans/](docs/superpowers/plans/) — the design spec and implementation plan
-  for every build cycle, in order.
 
 ## Contributing
 

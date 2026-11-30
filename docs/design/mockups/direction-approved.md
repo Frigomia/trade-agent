@@ -4,7 +4,7 @@ Date recorded: 2026-10-21. The files were committed on 2026-09-28 in `12d620e` (
 
 ## What this folder is
 
-The baseline the app was built from: `direction-A-dark-and-light.html` (the chosen direction, dark and light), `user-sections.html` and `auth-and-admin.html` (the user and admin screens). The written spec is `docs/superpowers/specs/2026-09-28-frontend-design-direction-design.md`; the product record is `PRODUCT.md` and the design tokens are in `DESIGN.md`, both at the repository root.
+The baseline the app was built from: `direction-A-dark-and-light.html` (the chosen direction, dark and light), `user-sections.html` and `auth-and-admin.html` (the user and admin screens). The product record is `PRODUCT.md` and the design tokens are in `DESIGN.md`, both at the repository root.
 
 ## Chosen
 

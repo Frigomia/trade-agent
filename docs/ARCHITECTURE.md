@@ -556,7 +556,7 @@ coverage note. Scans saved before ETF ideas have no `etf_lane`.
 
 `POST /me/import` (`app/routers/me.py`, logic in `app/data_import.py`, file shape in
 `app/schemas_import.py`) restores what a person entered from the file `GET /me/export` produced.
-Design: `docs/superpowers/specs/2026-11-06-data-import-design.md`. It runs no model call, touches
+It runs no model call, touches
 no monthly allowance and never calls a broker.
 
 - **File and version.** The export carries `format_version` (an integer, `1`). The import accepts
@@ -867,8 +867,7 @@ selector or per-purchase confirmation in the new flow.
 
 ### Market discovery: contracts, research and evaluation
 
-The [market-discovery design](superpowers/specs/2026-10-14-market-discovery-design.md)
-records the shared contracts, selected MVP defaults and the remaining work. The contracts in
+The contracts in
 `app/schemas_discovery.py`, global FX support, curated universe, snapshot refresh, peer/risk
 calculations, shortlist and Phase 1 portfolio analytics are implemented. Phase 2 adds
 `agents/research.py` for cited candidate research and globally cached theme mentions. Phase 6 adds
@@ -929,8 +928,8 @@ ETFs are not scored by company fundamentals; they have their own lane (below).
 `TAVILY_API_KEY` is an optional backend setting for research, not a new
 requirement for startup, tests, snapshots or the existing analysis flow.
 
-**ETF ideas.** The [ETF ideas design](superpowers/specs/2026-11-16-etf-discovery-design.md) adds a
-lane inside the same scan, job, persistence and Scan results page, with its own eligibility, gap
+**ETF ideas** have their own lane inside the same scan, job, persistence and Scan results page,
+with its own eligibility, gap
 score and slots (`discovery/etf.py`, `ETF_SLOTS = 3`). The stock lane is unchanged: same universe
 rows, same peer scoring, the same 60 gate and eight slots.
 
@@ -1167,9 +1166,8 @@ exchange-aware freshness rules. Quotes are not silently replaced or discarded by
 
 The selected holding UI is a right-hand side drawer (400px wide) on a computer and a bottom sheet on
 a phone, like Log a trade, initially ticker and fractional shares, with optional purchase details/overrides. An existing ticker offers an explicit
-Update position action and preserves blank purchase details. See the [owner-selected portfolio
-direction](superpowers/specs/2026-10-20-portfolio-onboarding-design.md) for the later EUR overview,
-allocation charts and expandable analytics. Those sections remain frontend-phase work.
+Update position action and preserves blank purchase details. The later EUR overview, allocation
+charts and expandable analytics remain frontend-phase work.
 
 Successful dated closes retain quote-level freshness because Yahoo daily history can contain
 an in-progress intraday bar used for valuation. The `dated_closes:v2` namespace bypasses entries
@@ -1907,8 +1905,7 @@ produces):
 
 1. **Backtesting** — replay `analysis/technical.py` + `analysis/recommend.py`
    against historical prices, measure buy-and-hold excess return and signal
-   hit-rate, before investing further in the agent. Spec:
-   `docs/superpowers/specs/2026-09-24-backtesting-design.md`.
+   hit-rate, before investing further in the agent.
 2. **Prebuilt agent harness** — evaluate swapping the hand-rolled LangGraph
    pipeline (§6) for a prebuilt harness (e.g. deep agents), once backtesting
    gives a baseline to compare against.
@@ -1916,8 +1913,7 @@ produces):
    embeddings for similarity recall. Outcomes come from a real historical
    price fetch 20 trading days after each live recommendation, not from backtest
    results. `pgvector` on the existing Supabase Postgres — no separate
-   vector DB service. Spec:
-   `docs/superpowers/specs/2026-09-24-long-term-memory-design.md`.
+   vector DB service.
 4. **Richer context assembly** ✓ done — evolve the chat agent into a fuller
    reasoning system. Three phased substeps, all complete:
    - 4a. **Chat agent framework (Phase 1)** ✓ done — portfolio-aware Q&A with web search, persisted history (§8)

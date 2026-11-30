@@ -1,6 +1,6 @@
 /* Order tickets: four directions (window.OT = a | b | c | d) on the approved Portfolio views and saved-plan ledger.
    Loads after shell.js (ic, I), cp.js (k, K, PHONE, bar, pct, SAFE, cpFinish) and pn.js (side, strip, head).
-   Copy follows docs/superpowers/specs/2026-10-09-order-tickets-design.md. Numbers are sample data. */
+   Copy follows the approved design. Numbers are sample data. */
 Object.assign(K,{
  copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',

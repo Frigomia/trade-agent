@@ -8,6 +8,8 @@ node_modules/
 .next/
 .impeccable/
 .superpowers/
+# Design specs and plans written while building (local only)
+docs/superpowers/
 
 # Replay results (third-party text, local only)
 backend/.replay/

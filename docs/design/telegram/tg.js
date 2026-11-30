@@ -1,5 +1,5 @@
 /* Renders one direction (a | b | c) of the Account Telegram panel from the same copy.
-   Copy follows docs/superpowers/specs/2026-10-06-telegram-notifications-design.md. Tickers, numbers
+   Copy follows the approved design. Tickers, numbers
    and the web address are sample data. */
 const K={alert:'<path d="M12 8v5M12 16.5v.01"/><path d="M10.3 4.3L2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'};
 const k=(n,x='')=>`<svg class="i ${x}" viewBox="0 0 24 24">${K[n]}</svg>`;

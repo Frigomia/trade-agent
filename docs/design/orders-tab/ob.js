@@ -1,7 +1,7 @@
 /* Orders tab: three directions (window.OB = a | b | c) of the Orders view and the four-segment Portfolio strip.
    Loads after shell.js (ic), cp.js (K, k, PHONE, SAFE, bar, pct, cpFinish), pn.js (side, head) and
    ../order-tickets/ot.js with OT='d' (L, LD, dRow, sheet: the approved order cards and the Record placed order sheet).
-   Copy follows docs/superpowers/specs/2026-10-09-orders-tab-design.md. Numbers are sample data. */
+   Copy follows the approved design. Numbers are sample data. */
 (()=>{
 const OB=window.OB||'a';
 K.clock='<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>';
