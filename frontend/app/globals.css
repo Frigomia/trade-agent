@@ -263,8 +263,8 @@ body {
   }
 }
 
-
-/* Charts draw in from the left (price, backtest and Portfolio value); the end dot follows. */
+/* Charts draw in from the left (price, backtest and Portfolio value) and the end dot follows; the
+   allocation donut sweeps round. */
 @media (prefers-reduced-motion: no-preference) {
   [data-draw] {
     animation: 600ms ease-out chart-draw;
@@ -272,6 +272,10 @@ body {
 
   [data-draw-end] {
     animation: 150ms ease-out 600ms backwards chart-dot;
+  }
+
+  [data-sweep] {
+    animation: 600ms ease-out chart-sweep;
   }
 }
 
@@ -283,6 +287,13 @@ body {
 
   to {
     clip-path: inset(-10% -5% -10% -5%) fill-box;
+  }
+}
+
+/* The ring has pathLength 1: from fully offset (nothing showing) to its own offset of 0. */
+@keyframes chart-sweep {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 

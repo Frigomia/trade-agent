@@ -70,6 +70,39 @@ describe("AllocationPanel", () => {
     expect(screen.getAllByRole("button", { name: /Utilities/ })[1]).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("sweeps the slices in when it appears and on a new grouping, not on hover, selection or new prices", () => {
+    const panel = (dim: AllocationDim, list = LIST, selected: string | null = null) => (
+      <AllocationPanel allocation={allocate(list, dim)} dim={dim} onDim={() => {}} selected={selected} onSelect={() => {}} positions={largestPositions(list)} />
+    );
+    const { container, rerender } = render(panel("sector"));
+    const sweep = () => container.querySelector("mask [data-sweep]")!;
+    const before = sweep();
+    expect(before).not.toBeNull();
+    // The slices, and only they, are behind the mask; the track ring and the centre text are not.
+    const masked = container.querySelector("g[mask]")!;
+    expect(masked.getAttribute("mask")).toBe(`url(#${before.closest("mask")!.id})`);
+    expect(masked.querySelectorAll("circle")).toHaveLength(2);
+    expect(masked.querySelector("text")).toBeNull();
+
+    fireEvent.mouseEnter(screen.getByRole("button", { name: /Utilities/ }));
+    rerender(panel("sector", LIST, "Utilities"));
+    rerender(panel("sector", [holding("HLDN", 900), LIST[2]]));
+    expect(sweep()).toBe(before);
+
+    rerender(panel("country"));
+    expect(sweep()).not.toBe(before);
+  });
+
+  it.each([
+    ["sector", "sectors"],
+    ["country", "countries"],
+    ["currency", "currencies"],
+  ] as const)("counts the groups by %s in correct English in the centre", (dim, word) => {
+    show({ dim });
+
+    expect(screen.getByText(word)).toBeInTheDocument();
+  });
+
   it("lists the largest positions with their share", () => {
     show();
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Box, ButtonBase, Typography } from "@mui/material";
 import { Logo } from "@/components/ui/Logo";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -23,10 +23,12 @@ const label = { fontSize: "0.75rem", color: "var(--muted)" } as const;
 
 /** Slices as stroked circle arcs: one per group, in the legend's order and colours. */
 function Donut({ allocation, dim, selected, hover }: { allocation: Allocation; dim: AllocationDim; selected: string | null; hover: number | null }) {
+  const sweep = useId();
   const dimLabel = ALLOCATION_DIMS.find((d) => d.key === dim)?.label.toLowerCase();
   const focus = hover ?? allocation.groups.findIndex((g) => g.id === selected);
   const shown = allocation.groups[focus] ?? null;
-  const caption = shown ? wrapCaption(shown.name, CAPTION_CHARS, CAPTION_LINES) : [allocation.groups.length === 1 ? dimLabel : `${dimLabel}s`];
+  const plural = dimLabel?.replace(/y$/, "ie") + "s";
+  const caption = shown ? wrapCaption(shown.name, CAPTION_CHARS, CAPTION_LINES) : [allocation.groups.length === 1 ? dimLabel : plural];
   // Where each slice starts along the circle: the shares before it.
   const starts = allocation.groups.map((_, i) => allocation.groups.slice(0, i).reduce((sum, g) => sum + g.share, 0) * CIRCUMFERENCE);
   return (
@@ -40,25 +42,44 @@ function Donut({ allocation, dim, selected, hover }: { allocation: Allocation; d
     >
       {shown && <title>{shown.name}</title>}
       <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" stroke="var(--track)" strokeWidth={STROKE} />
-      {allocation.groups.map((g, i) => {
-        const length = g.share * CIRCUMFERENCE;
-        const dash = Math.max(0, length - GAP);
-        return (
-          <circle
-            key={g.id}
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={RADIUS}
-            fill="none"
-            stroke={color(i)}
-            strokeWidth={STROKE}
-            strokeDasharray={`${dash.toFixed(2)} ${(CIRCUMFERENCE - dash).toFixed(2)}`}
-            strokeDashoffset={(-starts[i]).toFixed(2)}
-            transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
-            opacity={focus >= 0 && focus !== i ? 0.3 : 1}
-          />
-        );
-      })}
+      {/* The slices show through a ring that sweeps round (globals.css). Keyed by the grouping, so new
+          prices, hover and selection do not replay it. White is what a mask lets through. */}
+      <mask id={sweep} maskUnits="userSpaceOnUse" x={0} y={0} width={SIZE} height={SIZE}>
+        <circle
+          key={dim}
+          data-sweep=""
+          cx={SIZE / 2}
+          cy={SIZE / 2}
+          r={RADIUS}
+          fill="none"
+          stroke="white"
+          strokeWidth={STROKE + 2}
+          pathLength={1}
+          strokeDasharray="1 1"
+          transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
+        />
+      </mask>
+      <g mask={`url(#${sweep})`}>
+        {allocation.groups.map((g, i) => {
+          const length = g.share * CIRCUMFERENCE;
+          const dash = Math.max(0, length - GAP);
+          return (
+            <circle
+              key={g.id}
+              cx={SIZE / 2}
+              cy={SIZE / 2}
+              r={RADIUS}
+              fill="none"
+              stroke={color(i)}
+              strokeWidth={STROKE}
+              strokeDasharray={`${dash.toFixed(2)} ${(CIRCUMFERENCE - dash).toFixed(2)}`}
+              strokeDashoffset={(-starts[i]).toFixed(2)}
+              transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
+              opacity={focus >= 0 && focus !== i ? 0.3 : 1}
+            />
+          );
+        })}
+      </g>
       <text x="50%" y="46%" textAnchor="middle" style={{ fontSize: "1.1875rem", fontWeight: 650, fill: "var(--text)", letterSpacing: "-0.02em" }}>
         {shown ? formatShare(shown.share) : allocation.groups.length}
       </text>
