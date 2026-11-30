@@ -37,7 +37,8 @@ export function PriceChart({
   const fade = useId();
   const [picked, setPicked] = useState<number | null>(null);
   const clean = cleanPoints(history.points);
-  const geo = buildPriceChart(clean, range);
+  // Dates and text follow the data drawn: the picked range can still be loading.
+  const geo = buildPriceChart(clean, history.range);
   const currency = history.currency ?? "";
   const money = (v: number) => `${currency} ${formatAmount(v)}`.trim();
 
@@ -70,6 +71,8 @@ export function PriceChart({
   const index = Math.min(picked ?? clean.length - 1, clean.length - 1);
   const point = clean[index];
   const change = rangeChangePct(clean);
+  // New data is a new key, so it draws in again; reading a point keeps it.
+  const drawn = `${history.range}|${clean[0].date}|${clean.length}`;
   const step = (e: KeyboardEvent) => {
     const to = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: clean.length - 1 }[e.key];
     if (to === undefined) return;
@@ -124,18 +127,20 @@ export function PriceChart({
             </text>
           </g>
         ))}
-        <path d={geo.areaPath} fill={`url(#${fade})`} />
-        <path d={geo.linePath} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" />
+        <g key={drawn} data-draw="">
+          <path d={geo.areaPath} fill={`url(#${fade})`} />
+          <path d={geo.linePath} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" />
+        </g>
         {geo.xTicks.map((t) => (
           <text key={`${t.x}-${t.label}`} x={t.x} y={CHART_HEIGHT - 6} textAnchor={t.anchor} fontSize={10} fill="var(--muted)">
             {t.label}
           </text>
         ))}
-        <circle cx={geo.xAt(index)} cy={geo.yAt(point.close)} r={4.5} fill="var(--accent)" stroke="var(--panel)" strokeWidth={2} />
+        <circle key={`dot|${drawn}`} data-draw-end="" cx={geo.xAt(index)} cy={geo.yAt(point.close)} r={4.5} fill="var(--accent)" stroke="var(--panel)" strokeWidth={2} />
       </Box>
       <Typography aria-live="polite" sx={{ fontSize: "0.75rem", color: "var(--muted)" }}>
         {picked === null
-          ? `${day(last.date)}, last close. ${RANGE_NAME[range]} shown, ${clean.length} days.`
+          ? `${day(last.date)}, last close. ${RANGE_NAME[history.range]} shown, ${clean.length} days.`
           : `${day(point.date)}: ${money(point.close)}`}
       </Typography>
     </Box>
