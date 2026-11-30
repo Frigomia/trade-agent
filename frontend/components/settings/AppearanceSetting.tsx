@@ -28,7 +28,7 @@ export function AppearanceSetting() {
         setChoice(next);
       }}
       segments={CHOICES.map(({ value, label }) => ({ key: value, label }))}
-      sx={{ width: "100%", "& > *": { flex: 1 } }}
+      sx={{ width: "100%", "& > button": { flex: 1 } }}
     />
   );
 }

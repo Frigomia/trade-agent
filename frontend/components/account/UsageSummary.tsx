@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Alert, Box, Stack, Typography } from "@mui/material";
+import { Alert, Box, Typography } from "@mui/material";
 import { nextResetDate, usageFraction, usageLevel, type Usage, type UsageDetail } from "@/lib/usage";
+import { SheetRow } from "@/components/ui/SettingsSheet";
 
 const CUE = { ok: "", warn: "Near limit", limit: "At limit" } as const;
 
@@ -50,21 +51,15 @@ export function UsageSummary({ usage, now }: { usage: Usage; now?: Date }) {
   const resetDate = nextResetDate(now ?? initialNow);
   const atLimit = usageLevel(usage.analysis_runs) === "limit" || usageLevel(usage.chat_messages) === "limit";
   return (
-    <Stack spacing={1.75}>
+    <SheetRow title="Your usage" hint="This month&apos;s allowance.">
       {atLimit && (
         <Alert severity="warning">
           You have used your monthly allowance. It resets on {resetDate}. Ask your administrator if you need more.
         </Alert>
       )}
-      <Box sx={{ display: "flex", alignItems: "baseline", gap: 1.5 }}>
-        <Typography component="h2" sx={{ fontSize: "0.9375rem", fontWeight: 650 }}>
-          Your usage
-        </Typography>
-        <Box sx={{ flex: 1 }} />
-        <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)" }}>Resets on {resetDate}</Typography>
-      </Box>
+      <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)" }}>Resets on {resetDate}</Typography>
       <UsageRow label="Analysis runs" detail={usage.analysis_runs} />
       <UsageRow label="Chat messages" detail={usage.chat_messages} />
-    </Stack>
+    </SheetRow>
   );
 }

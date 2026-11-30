@@ -37,14 +37,14 @@ export function DataActions({ email }: { email: string }) {
   }
 
   return (
-    <Box sx={{ display: "grid", gap: 2 }}>
-      <Box sx={{ display: "grid" }}>
+    <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 2 }}>
+      {/* The three actions in one line; what Import shows takes a line of its own after them. */}
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 1 }}>
         <Button
-          variant="text"
+          variant="outlined"
           startIcon={<Download size={18} />}
           onClick={handleExport}
           disabled={submitting}
-          sx={{ justifyContent: "flex-start", "&.MuiButton-colorPrimary": { color: "var(--text)" } }}
         >
           Export my data
         </Button>
@@ -52,10 +52,9 @@ export function DataActions({ email }: { email: string }) {
         {!confirming && (
           <Button
             color="error"
-            variant="text"
+            variant="outlined"
             startIcon={<Trash2 size={18} />}
             onClick={() => setConfirming(true)}
-            sx={{ justifyContent: "flex-start" }}
           >
             Delete my data
           </Button>

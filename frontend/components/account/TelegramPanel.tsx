@@ -18,7 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ClaudeStateChip } from "@/components/claude/ClaudeStateChip";
-import { Panel } from "@/components/ui/Panel";
+import { SheetRow } from "@/components/ui/SettingsSheet";
 import { useTelegram, type TelegramPatch } from "@/lib/telegram";
 import { useAction } from "@/lib/useAction";
 
@@ -30,7 +30,10 @@ const NEW_TAB = "noopener,noreferrer";
 
 const muted = { fontSize: "0.75rem", color: "var(--muted)", lineHeight: 1.5 } as const;
 const linkSx = { color: "var(--accent)", textDecoration: "underline", textUnderlineOffset: "2px", overflowWrap: "anywhere" } as const;
-const cardSx = { p: "18px 20px", display: "flex", flexDirection: "column", gap: 1.75, minWidth: 0 } as const;
+const stackSx = { display: "flex", flexDirection: "column", gap: 1.75, minWidth: 0 } as const;
+const HINT = "Short messages on weekday mornings.";
+// Beside the settings only where both fit in the row's controls column.
+const BESIDE = "@media (min-width: 1280px)";
 
 /** One decimal, 1 to 50: the same bounds the backend enforces. */
 function parseThreshold(raw: string): number | null {
@@ -40,23 +43,10 @@ function parseThreshold(raw: string): number | null {
   return n >= 1 && n <= 50 ? n : null;
 }
 
-function Title({ focusable }: { focusable?: boolean }) {
-  return (
-    <Typography
-      component="h2"
-      tabIndex={focusable ? -1 : undefined}
-      data-focus={focusable ? "" : undefined}
-      sx={{ fontSize: "0.9375rem", fontWeight: 650, outline: "none" }}
-    >
-      Telegram
-    </Typography>
-  );
-}
-
 /** Static sample of what a Telegram message looks like. No user data: nothing here is read from the API. */
 function PreviewCard({ reminder }: { reminder: boolean }) {
   return (
-    <Panel sx={cardSx}>
+    <Box sx={{ ...stackSx, p: "16px 18px", borderRadius: "14px", bgcolor: "var(--track)", height: "100%", boxSizing: "border-box" }}>
       <Typography
         component="h3"
         sx={{ fontSize: "0.75rem", fontWeight: 650, letterSpacing: "0.07em", textTransform: "uppercase", color: "var(--muted)", minHeight: 26, display: "flex", alignItems: "center" }}
@@ -101,7 +91,7 @@ function PreviewCard({ reminder }: { reminder: boolean }) {
         </Box>
         <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)", alignSelf: "flex-end" }}>07:31</Typography>
       </Box>
-    </Panel>
+    </Box>
   );
 }
 
@@ -231,8 +221,7 @@ export function TelegramPanel() {
 
   if (!status) {
     return (
-      <Panel sx={cardSx} aria-busy={isLoading}>
-        <Title />
+      <SheetRow title="Telegram" hint={HINT} aria-busy={isLoading}>
         {error ? (
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
             <Typography sx={{ fontSize: "0.8125rem", color: "var(--muted)" }}>Could not load your Telegram status.</Typography>
@@ -243,16 +232,15 @@ export function TelegramPanel() {
         ) : (
           <Skeleton variant="rounded" height={36} />
         )}
-      </Panel>
+      </SheetRow>
     );
   }
 
   if (state === "unavailable") {
     return (
-      <Panel sx={cardSx}>
-        <Title />
+      <SheetRow title="Telegram" hint={HINT}>
         <Typography sx={muted}>Telegram is not available on this server.</Typography>
-      </Panel>
+      </SheetRow>
     );
   }
 
@@ -262,136 +250,139 @@ export function TelegramPanel() {
   const planOn = pending.plan_reminder_enabled ?? status.plan_reminder_enabled;
 
   return (
-    <Box
+    <SheetRow
       ref={panelRef}
-      sx={{ display: "grid", gap: 2.25, alignItems: "stretch", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 280px" } }}
+      title="Telegram"
+      hint={HINT}
+      titleProps={state === "connected" || state === "blocked" ? { tabIndex: -1, "data-focus": "" } : undefined}
     >
-      <Panel sx={cardSx}>
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.25 }}>
-          <Title focusable={state === "connected" || state === "blocked"} />
-          <ClaudeStateChip kind={blocked ? "warn" : linked ? "ok" : "none"} />
+      <Box sx={{ display: "grid", gap: 2.25, alignItems: "stretch", gridTemplateColumns: "minmax(0, 1fr)", [BESIDE]: { gridTemplateColumns: "minmax(0, 1fr) 270px" } }}>
+        <Box sx={stackSx}>
+          <Box>
+            <ClaudeStateChip kind={blocked ? "warn" : linked ? "ok" : "none"} />
+          </Box>
+
+          {state === "off" && (
+            <>
+              <Typography sx={{ fontSize: "0.8125rem", color: "var(--text2)" }}>{PITCH}</Typography>
+              <Box>
+                <Button variant="contained" size="small" disabled={link.submitting} onClick={startConnect} data-focus="">
+                  Connect Telegram
+                </Button>
+              </Box>
+              <Typography sx={{ ...muted, fontSize: "0.75rem" }}>{NOTE}</Typography>
+            </>
+          )}
+
+          {state === "waiting" && (
+            <>
+              <Box role="status" tabIndex={-1} data-focus="" sx={{ display: "flex", alignItems: "center", gap: 1.25, outline: "none" }}>
+                <Box component="span" aria-hidden sx={{ display: "inline-flex", gap: 0.5, "& i": { width: 6, height: 6, borderRadius: "50%", bgcolor: "var(--accent)" }, "& i:nth-of-type(2)": { opacity: 0.55 }, "& i:nth-of-type(3)": { opacity: 0.25 } }}>
+                  <i />
+                  <i />
+                  <i />
+                </Box>
+                <Typography sx={{ fontSize: "0.8125rem", color: "var(--text2)" }}>Waiting for you to press Start in Telegram…</Typography>
+              </Box>
+              <Typography sx={muted}>The link works for 10 minutes.</Typography>
+              <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", alignItems: "center" }}>
+                {url && (
+                  <Button component="a" href={url} target="_blank" rel="noopener noreferrer" variant="outlined" size="small">
+                    Open Telegram again
+                  </Button>
+                )}
+                <Button variant="outlined" size="small" onClick={() => { cancel(); setUrl(null); }}>
+                  Cancel
+                </Button>
+              </Box>
+            </>
+          )}
+
+          {state === "connected" && (
+            <>
+              <SwitchRow
+                id="tg-digest"
+                label="Morning digest"
+                hint="New recommendations from the automatic analysis."
+                checked={digestOn}
+                disabled={save.submitting}
+                onChange={(next) => toggle("digest_enabled", next)}
+              />
+              <SwitchRow
+                id="tg-moves"
+                divider
+                label="Price moves"
+                hint="Tickers that moved at least the threshold since the previous close."
+                checked={movesOn}
+                disabled={save.submitting}
+                onChange={(next) => toggle("moves_enabled", next)}
+              />
+              <SwitchRow
+                id="tg-plan"
+                divider
+                label="Monthly plan reminder"
+                hint="Sent on the first weekday of the month, only if at least one holding or watchlist item has a target weight."
+                checked={planOn}
+                disabled={save.submitting}
+                onChange={(next) => toggle("plan_reminder_enabled", next)}
+              />
+              <Box sx={{ borderTop: "1px solid var(--line)", pt: 1.75 }}>
+              <TextField
+                id="tg-threshold"
+                label="Move threshold"
+                size="small"
+                disabled={save.submitting}
+                error={thresholdInvalid}
+                value={draft ?? String(status.move_threshold_pct)}
+                helperText={thresholdInvalid ? THRESHOLD_ERROR : "1 to 50"}
+                onChange={(e) => setDraft(e.target.value)}
+                onBlur={commitThreshold}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.querySelector("input")?.blur();
+                }}
+                slotProps={{
+                  inputLabel: { shrink: true },
+                  htmlInput: { inputMode: "decimal" },
+                  input: { endAdornment: <InputAdornment position="end">%</InputAdornment> },
+                }}
+                sx={{ width: 140 }}
+              />
+              </Box>
+              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.5, flexWrap: "wrap" }}>
+                <Typography sx={{ ...muted, fontSize: "0.75rem", flex: 1, minWidth: 200 }}>{NOTE}</Typography>
+                <Button variant="outlined" size="small" onClick={() => setConfirming(true)}>
+                  Disconnect
+                </Button>
+              </Box>
+            </>
+          )}
+
+          {state === "blocked" && (
+            <>
+              <Box sx={{ display: "flex", gap: 1.25, alignItems: "flex-start", color: "var(--warn)", fontSize: "0.8125rem", lineHeight: 1.5 }}>
+                <AlertTriangle size={16} aria-hidden style={{ marginTop: 1, flex: "none" }} />
+                <span>{BLOCKED}</span>
+              </Box>
+              <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", alignItems: "center" }}>
+                {canConnect && (
+                  <Button variant="contained" size="small" disabled={link.submitting} onClick={startConnect}>
+                    Reconnect
+                  </Button>
+                )}
+                <Button variant="outlined" size="small" onClick={() => setConfirming(true)}>
+                  Disconnect
+                </Button>
+              </Box>
+            </>
+          )}
+
+          {link.error && <Alert severity="error">{link.error}</Alert>}
+          {save.error && !thresholdInvalid && <Alert severity="error">{save.error}</Alert>}
         </Box>
 
-        {state === "off" && (
-          <>
-            <Typography sx={{ fontSize: "0.8125rem", color: "var(--text2)" }}>{PITCH}</Typography>
-            <Box>
-              <Button variant="contained" size="small" disabled={link.submitting} onClick={startConnect} data-focus="">
-                Connect Telegram
-              </Button>
-            </Box>
-            <Typography sx={{ ...muted, fontSize: "0.75rem" }}>{NOTE}</Typography>
-          </>
-        )}
-
-        {state === "waiting" && (
-          <>
-            <Box role="status" tabIndex={-1} data-focus="" sx={{ display: "flex", alignItems: "center", gap: 1.25, outline: "none" }}>
-              <Box component="span" aria-hidden sx={{ display: "inline-flex", gap: 0.5, "& i": { width: 6, height: 6, borderRadius: "50%", bgcolor: "var(--accent)" }, "& i:nth-of-type(2)": { opacity: 0.55 }, "& i:nth-of-type(3)": { opacity: 0.25 } }}>
-                <i />
-                <i />
-                <i />
-              </Box>
-              <Typography sx={{ fontSize: "0.8125rem", color: "var(--text2)" }}>Waiting for you to press Start in Telegram…</Typography>
-            </Box>
-            <Typography sx={muted}>The link works for 10 minutes.</Typography>
-            <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", alignItems: "center" }}>
-              {url && (
-                <Button component="a" href={url} target="_blank" rel="noopener noreferrer" variant="outlined" size="small">
-                  Open Telegram again
-                </Button>
-              )}
-              <Button variant="outlined" size="small" onClick={() => { cancel(); setUrl(null); }}>
-                Cancel
-              </Button>
-            </Box>
-          </>
-        )}
-
-        {state === "connected" && (
-          <>
-            <SwitchRow
-              id="tg-digest"
-              label="Morning digest"
-              hint="New recommendations from the automatic analysis."
-              checked={digestOn}
-              disabled={save.submitting}
-              onChange={(next) => toggle("digest_enabled", next)}
-            />
-            <SwitchRow
-              id="tg-moves"
-              divider
-              label="Price moves"
-              hint="Tickers that moved at least the threshold since the previous close."
-              checked={movesOn}
-              disabled={save.submitting}
-              onChange={(next) => toggle("moves_enabled", next)}
-            />
-            <SwitchRow
-              id="tg-plan"
-              divider
-              label="Monthly plan reminder"
-              hint="Sent on the first weekday of the month, only if at least one holding or watchlist item has a target weight."
-              checked={planOn}
-              disabled={save.submitting}
-              onChange={(next) => toggle("plan_reminder_enabled", next)}
-            />
-            <Box sx={{ borderTop: "1px solid var(--line)", pt: 1.75 }}>
-            <TextField
-              id="tg-threshold"
-              label="Move threshold"
-              size="small"
-              disabled={save.submitting}
-              error={thresholdInvalid}
-              value={draft ?? String(status.move_threshold_pct)}
-              helperText={thresholdInvalid ? THRESHOLD_ERROR : "1 to 50"}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={commitThreshold}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.querySelector("input")?.blur();
-              }}
-              slotProps={{
-                inputLabel: { shrink: true },
-                htmlInput: { inputMode: "decimal" },
-                input: { endAdornment: <InputAdornment position="end">%</InputAdornment> },
-              }}
-              sx={{ width: 140 }}
-            />
-            </Box>
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.5, flexWrap: "wrap" }}>
-              <Typography sx={{ ...muted, fontSize: "0.75rem", flex: 1, minWidth: 200 }}>{NOTE}</Typography>
-              <Button variant="outlined" size="small" onClick={() => setConfirming(true)}>
-                Disconnect
-              </Button>
-            </Box>
-          </>
-        )}
-
-        {state === "blocked" && (
-          <>
-            <Box sx={{ display: "flex", gap: 1.25, alignItems: "flex-start", color: "var(--warn)", fontSize: "0.8125rem", lineHeight: 1.5 }}>
-              <AlertTriangle size={16} aria-hidden style={{ marginTop: 1, flex: "none" }} />
-              <span>{BLOCKED}</span>
-            </Box>
-            <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", alignItems: "center" }}>
-              {canConnect && (
-                <Button variant="contained" size="small" disabled={link.submitting} onClick={startConnect}>
-                  Reconnect
-                </Button>
-              )}
-              <Button variant="outlined" size="small" onClick={() => setConfirming(true)}>
-                Disconnect
-              </Button>
-            </Box>
-          </>
-        )}
-
-        {link.error && <Alert severity="error">{link.error}</Alert>}
-        {save.error && !thresholdInvalid && <Alert severity="error">{save.error}</Alert>}
-      </Panel>
-
-      <Box sx={{ display: "grid" }}>
-        <PreviewCard reminder={planOn} />
+        <Box sx={{ display: "grid" }}>
+          <PreviewCard reminder={planOn} />
+        </Box>
       </Box>
 
       <Dialog
@@ -443,6 +434,6 @@ export function TelegramPanel() {
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </SheetRow>
   );
 }

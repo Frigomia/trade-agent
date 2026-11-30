@@ -112,3 +112,11 @@ describe("ChangePasswordForm", () => {
     expect(signOut).not.toHaveBeenCalled();
   });
 });
+
+describe("ChangePasswordForm in a settings row", () => {
+  it("has no heading of its own: the row or the folded line names it", () => {
+    render(<ChangePasswordForm />);
+
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+  });
+});

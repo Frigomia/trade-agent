@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import useSWR from "swr";
 import { AlertTriangle, Check, Plus } from "lucide-react";
 import { Alert, Box, Button, Chip, InputAdornment, SvgIcon, TextField, Typography } from "@mui/material";
@@ -22,6 +22,7 @@ import {
 import { useAction } from "@/lib/useAction";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Panel } from "@/components/ui/Panel";
+import { Sheet, SheetRow } from "@/components/ui/SettingsSheet";
 import { PreferencesSkeleton } from "@/components/skeletons/PreferencesSkeleton";
 import { Pill } from "@/components/ui/Pill";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -29,7 +30,8 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 const RISKS: RiskTolerance[] = ["conservative", "moderate", "aggressive"];
 
 // A full-width control with equal segments, the words capitalised (the stored values are lower case).
-const WIDE = { width: "100%", "& > *": { flex: 1 }, "& button": { textTransform: "capitalize" } } as const;
+// "& > button", not "& > *": the segment's own class would win over the weaker selector.
+const WIDE = { width: "100%", "& > button": { flex: 1, textTransform: "capitalize" } } as const;
 
 const amountText = (p: Preferences) => (p.monthly_contribution === null ? "" : String(p.monthly_contribution));
 
@@ -117,126 +119,126 @@ function PreferencesForm({ initial, onSaved }: { initial: Preferences; onSaved: 
     <Box>
       {HEADER}
 
-      <Box sx={{ maxWidth: 760, display: "grid", gap: 2 }}>
-        <Section title="Risk tolerance" hint="How bold explanations may be about position size.">
-          <SegmentedControl
-            label="Risk tolerance"
-            // No risk chosen yet (null) leaves every segment off.
-            value={risk ?? ("" as RiskTolerance)}
-            onChange={(k) => setRisk(k === risk ? null : k)}
-            segments={RISKS.map((r) => ({ key: r, label: r }))}
-            sx={WIDE}
-          />
-        </Section>
+      <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 2 }}>
+        <Sheet>
+          <SheetRow title="Risk tolerance" hint="How bold explanations may be about position size.">
+            <SegmentedControl
+              label="Risk tolerance"
+              // No risk chosen yet (null) leaves every segment off.
+              value={risk ?? ("" as RiskTolerance)}
+              onChange={(k) => setRisk(k === risk ? null : k)}
+              segments={RISKS.map((r) => ({ key: r, label: r }))}
+              sx={WIDE}
+            />
+          </SheetRow>
 
-        <Section title="Sectors to avoid">
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-            {sectors.map((s) => (
-              <Chip
-                key={s}
-                label={s}
-                sx={{ height: { xs: 44, md: 36 }, bgcolor: "var(--track)", color: "var(--text)", fontSize: "0.8125rem", fontWeight: 500, "& .MuiChip-deleteIcon": { color: "var(--muted)" } }}
-                onDelete={() => setSectors((l) => l.filter((x) => x !== s))}
-                deleteIcon={
-                  <SvgIcon aria-label={`Remove ${s}`} titleAccess={`Remove ${s}`} role="button">
-                    <path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z" />
-                  </SvgIcon>
-                }
+          <SheetRow title="Sectors to avoid">
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+              {sectors.map((s) => (
+                <Chip
+                  key={s}
+                  label={s}
+                  sx={{ height: { xs: 44, md: 36 }, bgcolor: "var(--track)", color: "var(--text)", fontSize: "0.8125rem", fontWeight: 500, "& .MuiChip-deleteIcon": { color: "var(--muted)" } }}
+                  onDelete={() => setSectors((l) => l.filter((x) => x !== s))}
+                  deleteIcon={
+                    <SvgIcon aria-label={`Remove ${s}`} titleAccess={`Remove ${s}`} role="button">
+                      <path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z" />
+                    </SvgIcon>
+                  }
+                />
+              ))}
+            </Box>
+            <Box sx={{ display: "flex", gap: 1.25, alignItems: "flex-start" }}>
+              <TextField
+                label="Add a sector"
+                sx={{ flex: 1, minWidth: 0 }}
+                value={sectorInput}
+                onChange={(e) => setSectorInput(e.target.value)}
+                slotProps={{ htmlInput: { maxLength: SECTOR_MAX_LENGTH } }}
+                helperText={sectors.length >= MAX_SECTORS ? `At most ${MAX_SECTORS} sectors.` : undefined}
               />
-            ))}
-          </Box>
-          <Box sx={{ display: "flex", gap: 1.25, alignItems: "flex-start" }}>
-            <TextField
-              label="Add a sector"
-              sx={{ flex: 1, minWidth: 0 }}
-              value={sectorInput}
-              onChange={(e) => setSectorInput(e.target.value)}
-              slotProps={{ htmlInput: { maxLength: SECTOR_MAX_LENGTH } }}
-              helperText={sectors.length >= MAX_SECTORS ? `At most ${MAX_SECTORS} sectors.` : undefined}
-            />
-            <Button
-              variant="outlined"
-              startIcon={<Plus size={16} aria-hidden />}
-              sx={{ mt: "26px" }}
-              disabled={sectors.length >= MAX_SECTORS}
-              onClick={() => {
-                setSectors((l) => addSector(l, sectorInput));
-                setSectorInput("");
-              }}
-            >
-              Add
-            </Button>
-          </Box>
-        </Section>
+              <Button
+                variant="outlined"
+                startIcon={<Plus size={16} aria-hidden />}
+                sx={{ mt: "26px" }}
+                disabled={sectors.length >= MAX_SECTORS}
+                onClick={() => {
+                  setSectors((l) => addSector(l, sectorInput));
+                  setSectorInput("");
+                }}
+              >
+                Add
+              </Button>
+            </Box>
+          </SheetRow>
 
-        <Section title="Notes">
-          <TextField
-            multiline
-            minRows={3}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value.slice(0, NOTES_MAX))}
-            helperText={`${notes.length} / ${NOTES_MAX}`}
-            slotProps={{
-              htmlInput: { maxLength: NOTES_MAX, "aria-label": "Notes" },
-              formHelperText: { sx: { textAlign: "right", fontVariantNumeric: "tabular-nums" } },
-            }}
-          />
-        </Section>
-
-        <Section
-          title="Contribution plan"
-          hint="Your monthly amount prefills the Plan page. Drift is how far a holding may sit from its target weight before Today flags it."
-        >
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+          <SheetRow title="Notes">
             <TextField
-              id="pref-contribution"
-              label="Monthly contribution"
-              value={amount}
-              error={amountError}
-              onChange={(e) => {
-                setAmount(e.target.value);
-                setAmountError(false);
-              }}
-              helperText={amountError ? CONTRIBUTION_ERROR : "EUR, 0.01 to 1,000,000. Leave empty for none."}
+              multiline
+              minRows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value.slice(0, NOTES_MAX))}
+              helperText={`${notes.length} / ${NOTES_MAX}`}
               slotProps={{
-                inputLabel: { shrink: true },
-                formHelperText: { role: amountError ? "alert" : undefined },
-                htmlInput: { inputMode: "decimal" },
-                input: { endAdornment: <InputAdornment position="end">EUR</InputAdornment> },
+                htmlInput: { maxLength: NOTES_MAX, "aria-label": "Notes" },
+                formHelperText: { sx: { textAlign: "right", fontVariantNumeric: "tabular-nums" } },
               }}
-              sx={{ width: { xs: "100%", sm: 260 } }}
             />
-            <TextField
-              id="pref-drift"
-              label="Drift threshold"
-              value={drift}
-              error={driftError}
-              onChange={(e) => {
-                setDrift(e.target.value);
-                setDriftError(false);
-              }}
-              helperText={driftError ? DRIFT_ERROR : "Percentage points, 1 to 50. Default 5."}
-              slotProps={{
-                inputLabel: { shrink: true },
-                formHelperText: { role: driftError ? "alert" : undefined },
-                htmlInput: { inputMode: "decimal" },
-                input: { endAdornment: <InputAdornment position="end">pp</InputAdornment> },
-              }}
-              sx={{ width: { xs: "100%", sm: 260 } }}
-            />
-          </Box>
-        </Section>
+          </SheetRow>
 
-        <Section title="Appearance">
-          <AppearanceSetting />
-        </Section>
+          <SheetRow
+            title="Contribution plan"
+            hint="Your monthly amount prefills the Plan page. Drift is how far a holding may sit from its target weight before Today flags it."
+          >
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+              <TextField
+                id="pref-contribution"
+                label="Monthly contribution"
+                value={amount}
+                error={amountError}
+                onChange={(e) => {
+                  setAmount(e.target.value);
+                  setAmountError(false);
+                }}
+                helperText={amountError ? CONTRIBUTION_ERROR : "EUR, 0.01 to 1,000,000. Leave empty for none."}
+                slotProps={{
+                  inputLabel: { shrink: true },
+                  formHelperText: { role: amountError ? "alert" : undefined },
+                  htmlInput: { inputMode: "decimal" },
+                  input: { endAdornment: <InputAdornment position="end">EUR</InputAdornment> },
+                }}
+                sx={{ width: { xs: "100%", sm: 260 } }}
+              />
+              <TextField
+                id="pref-drift"
+                label="Drift threshold"
+                value={drift}
+                error={driftError}
+                onChange={(e) => {
+                  setDrift(e.target.value);
+                  setDriftError(false);
+                }}
+                helperText={driftError ? DRIFT_ERROR : "Percentage points, 1 to 50. Default 5."}
+                slotProps={{
+                  inputLabel: { shrink: true },
+                  formHelperText: { role: driftError ? "alert" : undefined },
+                  htmlInput: { inputMode: "decimal" },
+                  input: { endAdornment: <InputAdornment position="end">pp</InputAdornment> },
+                }}
+                sx={{ width: { xs: "100%", sm: 260 } }}
+              />
+            </Box>
+          </SheetRow>
 
-        <Panel sx={{ p: "20px 24px" }}>
-          <AutoAnalysisSwitch saved={initial} onSaved={onSaved} />
-        </Panel>
-        <Panel sx={{ p: "20px 24px" }}>
-          <AutoAnalysisSwitch saved={initial} onSaved={onSaved} kind="discovery" />
-        </Panel>
+          <SheetRow title="Appearance" hint="Applies at once.">
+            <AppearanceSetting />
+          </SheetRow>
+
+          <SheetRow title="Automation" hint="Each switch applies at once.">
+            <AutoAnalysisSwitch saved={initial} onSaved={onSaved} />
+            <AutoAnalysisSwitch saved={initial} onSaved={onSaved} kind="discovery" />
+          </SheetRow>
+        </Sheet>
 
         {error && <Alert severity="error">{error}</Alert>}
         <Panel
@@ -276,19 +278,5 @@ function PreferencesForm({ initial, onSaved }: { initial: Preferences; onSaved: 
         </Panel>
       </Box>
     </Box>
-  );
-}
-
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return (
-    <Panel sx={{ p: "20px 24px", display: "flex", flexDirection: "column", gap: 1.5 }}>
-      <Box>
-        <Typography variant="subtitle2" component="h2" sx={{ fontSize: "0.9375rem" }}>
-          {title}
-        </Typography>
-        {hint && <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)", lineHeight: 1.5, mt: 0.25 }}>{hint}</Typography>}
-      </Box>
-      {children}
-    </Panel>
   );
 }
