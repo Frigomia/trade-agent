@@ -10,7 +10,7 @@ Mock: [d1-reference.html](d1-reference.html) (`d.css`, `d.js`, `common.css`, `co
 
 The owner's reference image, built with care: a pale blue field with soft curves and a faint ring, the promise as a big tight headline top left with the one-line description under it, the research card (the app's own anatomy: the two meters, the dashed AI box, "Risk to the thesis", the cited sources) over a track-record strip, and a white rounded form card with deep soft shadows on the right. Two columns, light and dark, icons in the fields as in the reference. On a phone the card goes and the headline and the form sit together at the top.
 
-The current screens are the [Soft sign-in restyle](../signin/SPEC.md): a brand half on the left and a flat form on the right. D1 keeps the Soft tokens (cobalt, Geist, 22 to 24px radii, the quiet lift) and changes the composition: the field and curves behind, the product shown beside the form, a larger headline and a card with more depth.
+The screens before this one were the Soft sign-in restyle: a brand half on the left and a flat form on the right. D1 keeps the Soft tokens (cobalt, Geist, 22 to 24px radii, the quiet lift) and changes the composition: the field and curves behind, the product shown beside the form, a larger headline and a card with more depth.
 
 ## What stays fixed
 
