@@ -1,0 +1,64 @@
+/* Users, Usage and limits, Track record. Loads after ../settings-layout/layouts.css (frame, rows, phone). */
+.fit.lay { gap: 16px; }
+.ad.rc.main, .main.ad, .main.rc { min-height: 0; }
+.acol { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.rail { display: grid; gap: 16px; align-content: start; position: sticky; top: 16px; min-width: 0; }
+.lay .panel.pad { padding: 20px 24px; }
+.lay .panel.tpanel { padding: 4px 24px; }
+.lay .flt { justify-self: start; }
+
+.score h3 { margin: 0; font-size: var(--fs-body); font-weight: 650; color: var(--text2); }
+.score small { display: block; }
+.score .big { font-size: 40px; font-weight: 650; letter-spacing: -.035em; line-height: 1.1; margin-top: 6px; }
+.score .big span { color: var(--muted); font-size: 28px; }
+.score .what { font-size: var(--fs-body); margin: 4px 0 12px; }
+.score .bar { display: block; }
+.note2 { margin: 0; color: var(--muted); font-size: var(--fs-label); line-height: 1.55; max-width: 72ch; }
+.tlist { list-style: none; margin: 0; padding: 0; }
+.ttab td, .ttab th { white-space: nowrap; }
+.ttab td small { display: block; white-space: normal; }
+.ttab .num { text-align: right; }
+.ttab b.up { color: var(--up); } .ttab b.down { color: var(--down); } .ttab b.nm { color: var(--muted); }
+.ttab .vd { display: inline-flex; align-items: center; gap: 5px; color: var(--text2); }
+.ttab .vd svg.i { width: 13px; height: 13px; }
+
+/* The seven-column table needs a wide page; below that the rows of the app today. */
+.tab-narrow { display: none; }
+
+/* A */
+.a-split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.scores { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: start; }
+
+/* C */
+.c-split { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+.tot h2 { margin: 0 0 12px; font-size: var(--fs-lead); }
+.tot dl { margin: 0; display: grid; gap: 10px; }
+.tot dl div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.tot dt { color: var(--text2); font-size: var(--fs-body); }
+.tot dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1180px) {
+  .a-split, .c-split, .scores { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; }
+  .ad.rc .panel.det { position: static; }
+  .tab-wide { display: none; }
+  .tab-narrow { display: block; }
+}
+@media (max-width: 899px) {
+  .lay .panel.pad { padding: 16px; }
+  .lay .panel.tpanel { padding: 2px 16px; }
+  .lay .flt { justify-self: stretch; display: flex; max-width: 100%; }
+  .lay .flt button { flex: 1 1 0; min-width: 0; justify-content: center; gap: 4px; min-height: 44px; padding: 0 2px; font-size: var(--fs-label); }
+  .lay .btn.sm, .lay .adots { min-height: 44px; }
+  .lay .phonelist .uhead, .lay .phonelist .c-role { display: none; }
+  .lay .phonelist .arow .who { flex: 1 1 100%; }
+  .lay .phonelist .arow .c-act { width: auto; margin-left: auto; }
+  /* The details button sits top right of its card, as in the app. */
+  .lay .phonelist .arow { position: relative; }
+  .lay .phonelist .arow .c-act:not(:has(.btn)) { width: 0; margin: 0; }
+  .lay .phonelist .arow .adots { position: absolute; top: 10px; right: -6px; min-width: 44px; }
+  .lay .phonelist .arow .who { padding-right: 44px; }
+  .lay .phonelist .arow.on { background: none; }
+  .lay .ucard { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .lay .um { min-width: 0; }
+}

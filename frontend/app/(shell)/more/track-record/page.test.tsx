@@ -1,11 +1,18 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import type { RecommendationOut } from "@/lib/api/recommendation-types";
 
 const apiFetch = vi.fn();
 vi.mock("@/lib/api/client", () => ({
   apiFetch: (...args: unknown[]) => apiFetch(...args),
+}));
+
+// Only the wide query matches when a test says so; each test starts narrow.
+let wide = false;
+vi.mock("@mui/material", async (orig) => ({
+  ...(await orig<typeof import("@mui/material")>()),
+  useMediaQuery: (query: unknown) => wide && query === "(min-width: 1180px)",
 }));
 
 import TrackRecordPage from "./page";
@@ -228,5 +235,49 @@ describe("TrackRecordPage", () => {
 
     expect(await screen.findByText("Could not load your track record.")).toBeInTheDocument();
     expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
+  });
+});
+
+describe("TrackRecordPage on a wide screen", () => {
+  beforeEach(() => {
+    wide = true;
+    apiFetch.mockReset();
+  });
+  afterEach(() => {
+    wide = false;
+  });
+
+  it("lists the calls as a table with a column for each fact, notes under the company", async () => {
+    apiFetch.mockImplementation(async (path: string) => path === "/analysis/recommendations"
+      ? [{ ...rec(1, "BUY", 0.05), status: "REJECTED", dismissal_reason: "Too much tech" }, rec(2, "SELL", 0.03)]
+      : { evaluated: 0, remaining: 0 });
+    renderFresh();
+
+    const table = await screen.findByRole("table", { name: "Calls" });
+    expect(within(table).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(
+      ["Company", "Call", "Day", "Source", "Your decision", "20 days later", "Outcome"],
+    );
+    const row = within(table).getByRole("row", { name: /T1/ });
+    expect(row).toHaveTextContent("Your note: Too much tech");
+    expect(row).toHaveTextContent("2026-08-01");
+    expect(row).toHaveTextContent("Holdings call");
+    expect(row).toHaveTextContent("Dismissed");
+    expect(row).toHaveTextContent("+5.0%");
+    expect(row).toHaveTextContent("Matched");
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+});
+
+describe("TrackRecordPage with no room for the table", () => {
+  beforeEach(() => {
+    apiFetch.mockReset();
+  });
+
+  it("keeps the rows", async () => {
+    apiFetch.mockImplementation(async (path: string) => path === "/analysis/recommendations" ? [rec(1, "BUY", 0.05)] : { evaluated: 0, remaining: 0 });
+    renderFresh();
+
+    expect(await screen.findByRole("list")).toHaveTextContent("T1");
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });

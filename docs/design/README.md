@@ -16,6 +16,7 @@ A folder may also have a `SPEC.md` (or `README.md`) with the element-to-backend 
 
 | Folder | Feature | Chosen | Date | Status |
 |---|---|---|---|---|
+| [admin-layout](admin-layout/direction-approved.md) | Users, Usage and limits, Track record on a wide screen | A (Users, Track record), C (Usage and limits) | 2026-11-30 | Built |
 | [settings-layout](settings-layout/direction-approved.md) | Preferences and Account on a wide screen | B, settings rows | 2026-11-30 | Built |
 | [etf-ideas](etf-ideas/SPEC.md) | ETF ideas: the Today card and the recommendation page for a UCITS ETF idea ([#296](https://github.com/Frigomia/trade-agent/issues/296), task 11) | Today card from option A, Overview from option C, merged into `etf-idea.html` | 2026-11-16 | Built (#296) |
 | [reopen-saved-company](reopen-saved-company/SPEC.md) | Reopen a saved company from Discover: status strip, decision rail and chips ([#283](https://github.com/Frigomia/trade-agent/issues/283)) | Option C plus D, chosen in chat; mock approved | 2026-11-09 | Built (#283) |

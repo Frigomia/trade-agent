@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import useSWR from "swr";
-import { Box, Typography, Alert, Button, IconButton, useMediaQuery, useTheme } from "@mui/material";
+import { Box, Typography, Alert, Button, IconButton, useMediaQuery } from "@mui/material";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api/client";
 import type { AdminUserOut } from "@/lib/api/admin-types";
@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Panel } from "@/components/ui/Panel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { WIDE, WIDE_QUERY } from "@/lib/wide";
 
 type StatusFilter = "all" | "active" | "invited" | "disabled";
 
@@ -40,7 +41,8 @@ export default function AdminPage() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const isDesktop = useMediaQuery(useTheme().breakpoints.up("md"));
+  // The side panel needs room beside the table; below that a person's details open in a drawer.
+  const isWide = useMediaQuery(WIDE_QUERY);
   const selectedUser = users?.find((u) => u.id === selectedUserId) ?? null;
 
   const filtered = (users ?? []).filter((u) => filter === "all" || u.status === filter);
@@ -87,7 +89,7 @@ export default function AdminPage() {
       />
       <Box
         // minmax(0, 1fr) on phones too: a bare grid column is `auto`, which grows to its widest row.
-        sx={{ display: "grid", gap: 2.25, alignItems: "start", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 340px" }, maxWidth: 1080 }}
+        sx={{ display: "grid", gap: 2, alignItems: "start", gridTemplateColumns: "minmax(0, 1fr)", [WIDE]: { gridTemplateColumns: "minmax(0, 1fr) 360px" } }}
       >
       <Box>
       <Panel sx={{ p: "4px 20px" }}>
@@ -102,7 +104,7 @@ export default function AdminPage() {
         <Box sx={{ width: ACTIONS_W }} />
       </Box>
       {filtered.map((user) => {
-        const clickable = isDesktop && hasDetail(user);
+        const clickable = isWide && hasDetail(user);
         const at = user.email.indexOf("@") + 1; // 0 when there is no @: the whole address after the break
         return (
         <Box
@@ -184,7 +186,7 @@ export default function AdminPage() {
         You see only whether a key is connected, never the key and never its digits.
       </Typography>
       </Box>
-      {isDesktop && (
+      {isWide && (
         <Panel sx={{ p: "20px 22px", position: "sticky", top: 24, maxHeight: "calc(100vh - 48px)", overflowY: "auto" }}>
           {selectedUser ? (
             <UserDetailContent
@@ -202,7 +204,7 @@ export default function AdminPage() {
       )}
       </Box>
       <InviteDrawer open={inviteOpen} onClose={() => setInviteOpen(false)} onInvited={() => mutate()} />
-      {!isDesktop && (
+      {!isWide && (
         <UserDetailDrawer
           key={selectedUserId ?? "none"}
           user={selectedUser}

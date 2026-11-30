@@ -6,6 +6,7 @@ import { Box, Table, TableHead, TableBody, TableRow, TableCell, Typography, Aler
 import { apiFetch } from "@/lib/api/client";
 import type { AdminUserOut } from "@/lib/api/admin-types";
 import { DefaultLimitsPanel } from "@/components/admin/DefaultLimitsPanel";
+import { MonthSummary } from "@/components/admin/MonthSummary";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Bar } from "@/components/ui/Bar";
@@ -13,6 +14,7 @@ import { Panel } from "@/components/ui/Panel";
 import { UsageSkeleton } from "@/components/skeletons/UsageSkeleton";
 import { Pill } from "@/components/ui/Pill";
 import { usageFraction, usageLevel, type UsageDetail } from "@/lib/usage";
+import { WIDE } from "@/lib/wide";
 
 // Both limit levels are amber with a word and an icon: red is for price moves only.
 const LEVEL = {
@@ -26,7 +28,7 @@ const LEVEL = {
 function UsageCell({ usage, name }: { usage: UsageDetail; name: string }) {
   const level = LEVEL[usageLevel(usage)];
   return (
-    <Box sx={{ minWidth: { md: 120 } }}>
+    <Box sx={{ minWidth: { md: 96 } }}>
       <Typography sx={{ fontSize: "0.75rem", fontVariantNumeric: "tabular-nums" }}>
         {usage.used} / {usage.limit || "—"}
       </Typography>
@@ -99,21 +101,29 @@ export default function AdminUsagePage() {
         </Alert>
       )}
       <PageHeader title="Usage and limits" />
-      <Alert severity="info" sx={{ mb: 2 }}>
-        You manage access, not data. Usage shows how much each person used the service, never what
-        they asked or received.
-      </Alert>
       <Box
-        sx={{ display: "grid", gap: 2, alignItems: "start", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "320px minmax(0, 1fr)" }, maxWidth: 1180 }}
+        sx={{ display: "grid", gap: 2, alignItems: "start", gridTemplateColumns: "minmax(0, 1fr)", [WIDE]: { gridTemplateColumns: "300px minmax(0, 1fr)" } }}
       >
-      <DefaultLimitsPanel onSaved={() => void mutate()} />
+      {/* The month at a glance and the defaults; beside the table where there is room, and kept in view. */}
+      <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 2, [WIDE]: { position: "sticky", top: 24, maxHeight: "calc(100vh - 48px)", overflowY: "auto" } }}>
+        {/* Left out when the read failed: grey shapes would promise totals that are not coming. */}
+        {(users || !loadError) && (
+          <MonthSummary totals={users ? { runs: totalAnalysis, chat: totalChat, near: rows.filter((row) => row.level !== "ok").length } : null} />
+        )}
+        <DefaultLimitsPanel onSaved={() => void mutate()} />
+        <Typography sx={{ fontSize: "0.75rem", color: "var(--muted)", lineHeight: 1.55, px: 0.5 }}>
+          You manage access, not data. Usage shows how much each person used the service, never what
+          they asked or received.
+        </Typography>
+      </Box>
       {/* No table, and so no totals of zero, before the users are read. */}
       {users ? (
         <Panel sx={{ p: "4px 20px" }}>
           <Table sx={TABLE_SX}>
             <TableHead>
               <TableRow>
-                <TableCell>User</TableCell>
+                {/* Kept wide, so an address breaks only when it is really long. */}
+                <TableCell sx={{ width: { md: "36%" } }}>User</TableCell>
                 <TableCell>Analysis runs</TableCell>
                 <TableCell>Chat messages</TableCell>
                 <TableCell />
@@ -125,7 +135,8 @@ export default function AdminUsagePage() {
                   <TableCell data-cell="user">
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
                       <Avatar email={user.email} />
-                      <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: { xs: "nowrap", md: "normal" } }}>
+                      {/* A computer breaks a long address (one word would widen the table); a phone cuts it. */}
+                      <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", overflowWrap: "anywhere", whiteSpace: { xs: "nowrap", md: "normal" } }}>
                         {user.email}
                       </Box>
                     </Box>

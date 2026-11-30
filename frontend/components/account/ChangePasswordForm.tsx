@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import { createClient } from "@/lib/supabase/client";
 import { useAction } from "@/lib/useAction";
-import { SIDE_BY_SIDE } from "@/components/ui/SettingsSheet";
+import { WIDE } from "@/lib/wide";
 
 export const MIN_PASSWORD = 8;
 
@@ -61,7 +61,7 @@ export function ChangePasswordForm() {
   return (
     <Box component="form" onSubmit={handleSubmit}>
       {/* Three fields side by side where the row has room for them. */}
-      <Box sx={{ display: "grid", columnGap: 1.5, rowGap: 2, gridTemplateColumns: "minmax(0, 1fr)", [SIDE_BY_SIDE]: { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" } }}>
+      <Box sx={{ display: "grid", columnGap: 1.5, rowGap: 2, gridTemplateColumns: "minmax(0, 1fr)", [WIDE]: { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" } }}>
         <TextField
           label="Current password"
           type="password"
