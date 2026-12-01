@@ -84,7 +84,9 @@ async def chat(
         )
     except anthropic.APIStatusError as exc:
         if client is not None and claude_keys.is_key_problem(exc):
-            await run_in_threadpool(claude_keys.mark_needs_attention, user.id)
+            await run_in_threadpool(
+                claude_keys.mark_needs_attention, user.id, expected_api_key=client.api_key
+            )
             raise claude_keys.ClaudeKeyRequired(needs_attention=True) from None
         raise
     await run_in_threadpool(_save_reply, db, user.id, payload.session_id, reply)
