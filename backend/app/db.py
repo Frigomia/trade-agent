@@ -1,14 +1,46 @@
 import uuid
 from collections.abc import Generator
 from contextlib import contextmanager
+from time import monotonic
+from typing import Any
 
-from sqlalchemy import create_engine, event, select, text
-from sqlalchemy.engine import Connection
+from sqlalchemy import create_engine, event, exc, select, text
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import DeclarativeBase, Session, SessionTransaction, sessionmaker
 
 from app.config import settings
 
-engine = create_engine(settings.database_url, pool_pre_ping=True, hide_parameters=True)
+# A pooled connection idle for longer than this is pinged before use: the pooler or a restart may
+# have dropped it. One used more recently is trusted, which saves a network round trip; if it was
+# dropped inside this window, the request using it fails once.
+PING_AFTER_IDLE_SECONDS = 30
+
+
+def make_engine(url: str, **options: Any) -> Engine:
+    """The app's engine: like pool_pre_ping, but only idle connections pay for the ping."""
+    built = create_engine(url, hide_parameters=True, **options)
+
+    # The decorators register these as hooks that the connection pool calls.
+    @event.listens_for(built, "checkin")
+    def _remember_last_use(dbapi_connection: Any, record: Any) -> None:
+        record.info["last_used"] = monotonic()
+
+    @event.listens_for(built, "checkout")
+    def _ping_if_idle(dbapi_connection: Any, record: Any, proxy: Any) -> None:
+        last_used = record.info.get("last_used")  # missing on a new connection
+        if last_used is None or monotonic() - last_used <= PING_AFTER_IDLE_SECONDS:
+            return
+        try:
+            built.dialect.do_ping(dbapi_connection)
+        except built.dialect.loaded_dbapi.Error:
+            # What dropped this one likely dropped the others: the pool replaces every older
+            # connection (as pool_pre_ping does) and hands out a fresh one.
+            raise exc.InvalidatePoolError() from None
+
+    return built
+
+
+engine = make_engine(settings.database_url)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 # Key in Session.info holding the user id whose rows the session may see (see rls.py).
@@ -43,6 +75,16 @@ def open_user_session(factory: sessionmaker[Session], user_id: uuid.UUID) -> Ses
     session = factory()
     session.info[RLS_USER_KEY] = user_id
     return session
+
+
+@contextmanager
+def autocommit_session(factory: sessionmaker[Session]) -> Generator[Session, None, None]:
+    """For the account and settings reads that every request repeats: no BEGIN or ROLLBACK round
+    trips. Never for user data: row-level security needs a transaction (see _apply_rls_user)."""
+    with factory() as db:
+        # Applies to this checkout only; the pool restores the connection's normal mode.
+        db.connection(execution_options={"isolation_level": "AUTOCOMMIT"})
+        yield db
 
 
 @contextmanager

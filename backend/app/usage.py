@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.auth.deps import CurrentUser, get_current_user
 from app.config import Settings, settings
-from app.db import get_session_factory
+from app.db import autocommit_session, get_session_factory
 from app.models import AppSettings
 from app.redis_client import get_redis
 
@@ -74,8 +74,8 @@ def load_limit_defaults(db: Session, settings: Settings) -> LimitDefaults:
 def get_limit_defaults(
     factory: sessionmaker[Session] = Depends(get_session_factory),
 ) -> LimitDefaults:
-    """Route dependency. A plain session is enough: app_settings has no per-user scoping."""
-    with factory() as db:
+    """Route dependency. No user scoping: app_settings is one shared row."""
+    with autocommit_session(factory) as db:
         return load_limit_defaults(db, settings)
 
 
