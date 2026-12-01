@@ -12,7 +12,7 @@ import { ThemeToggle } from "@/components/shell/ThemeToggle";
 export function BrandMark({ size = 38 }: { size?: number }) {
   return (
     <Image
-      src="/los_trading_hermanos_logo.svg"
+      src="/los_trading_hermanos_logo.png"
       alt=""
       width={size}
       height={size}

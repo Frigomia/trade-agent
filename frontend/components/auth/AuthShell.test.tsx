@@ -1,6 +1,7 @@
+import { statSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { AuthHeading, AuthNote, AuthShell, BackToSignIn } from "./AuthShell";
+import { AuthHeading, AuthNote, AuthShell, BackToSignIn, BrandMark } from "./AuthShell";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -43,5 +44,14 @@ describe("AuthShell", () => {
 
     expect(screen.getByText("trade-agent is by invitation only.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
+  });
+});
+
+describe("BrandMark", () => {
+  it("uses a small image, because it loads on every page", () => {
+    const { container } = render(<BrandMark />);
+
+    expect(container.querySelector("img")?.getAttribute("src")).toContain("los_trading_hermanos_logo.png");
+    expect(statSync("public/los_trading_hermanos_logo.png").size).toBeLessThan(40_000);
   });
 });

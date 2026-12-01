@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Trade Agent",
   description: "A personal, advisory-only trading assistant.",
   icons: {
-    icon: { url: "/los_trading_hermanos_logo.svg", type: "image/svg+xml", sizes: "any" },
+    icon: { url: "/los_trading_hermanos_logo.png", type: "image/png", sizes: "192x128" },
     apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
   },
 };

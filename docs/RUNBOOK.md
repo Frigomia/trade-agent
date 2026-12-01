@@ -29,7 +29,7 @@ deliberately refuses to discard generated estimate provenance.
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Frontend | Vercel | Git integration, root directory `frontend/`. |
+| Frontend | Vercel | Git integration, root directory `frontend/`. Functions run in `fra1` (`frontend/vercel.json`), next to the API; Supabase is in `eu-west-1`. |
 | Backend API | Fly.io, region `fra` | One always-on machine, 512 MB. Config in `backend/fly.toml`. |
 | Database and Auth | Supabase | Postgres (with RLS) and Supabase Auth. |
 | Cache and locks | Upstash Redis | TLS only (`rediss://`). |
