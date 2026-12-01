@@ -202,6 +202,20 @@ async def _price_in_major_unit(rec: RecommendationOut) -> None:
     rec.current_price = float(Decimal(str(rec.current_price)) * factor)
 
 
+def _load_recommendations(
+    db: Session, user_id: uuid.UUID, status: str | None
+) -> list[RecommendationOut]:
+    query = db.query(Recommendation).filter_by(user_id=user_id)
+    if status:
+        query = query.filter_by(status=status)
+    outs = [RecommendationOut.model_validate(r) for r in query.all()]
+    _attach_names(db, user_id, outs)
+    # Rows are copied out; release the pooled connection before awaiting live quotes, which can
+    # take seconds (retries) during a yfinance outage.
+    db.close()
+    return outs
+
+
 @router.get(
     "/recommendations",
     response_model=list[RecommendationOut],
@@ -212,16 +226,24 @@ async def list_recommendations(
     user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_user_db),
 ) -> list[RecommendationOut]:
-    query = db.query(Recommendation).filter_by(user_id=user.id)
-    if status:
-        query = query.filter_by(status=status)
-    outs = [RecommendationOut.model_validate(r) for r in query.all()]
-    _attach_names(db, user.id, outs)
-    # Rows are copied out; release the pooled connection before awaiting live quotes, which can
-    # take seconds (retries) during a yfinance outage.
-    db.close()
+    outs = await run_in_threadpool(_load_recommendations, db, user.id, status)
     await _attach_live_quotes(outs)
     return outs
+
+
+def _load_recommendation(
+    db: Session, user_id: uuid.UUID, recommendation_id: int
+) -> RecommendationOut:
+    rec = db.query(Recommendation).filter_by(id=recommendation_id, user_id=user_id).one_or_none()
+    if rec is None:
+        raise HTTPException(status_code=404, detail="Recommendation not found")
+    out = RecommendationOut.model_validate(rec)
+    _attach_names(db, user_id, [out])
+    out.successor_id = successor_id(db, rec)
+    if out.successor_id is None:
+        out.withdrawal = withdrawal_for(db, rec)  # None unless a superseded discovery idea
+    db.close()  # as in _load_recommendations: don't hold the connection over the quote fetch
+    return out
 
 
 @router.get(
@@ -234,15 +256,7 @@ async def get_recommendation(
     user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_user_db),
 ) -> RecommendationOut:
-    rec = db.query(Recommendation).filter_by(id=recommendation_id, user_id=user.id).one_or_none()
-    if rec is None:
-        raise HTTPException(status_code=404, detail="Recommendation not found")
-    out = RecommendationOut.model_validate(rec)
-    _attach_names(db, user.id, [out])
-    out.successor_id = successor_id(db, rec)
-    if out.successor_id is None:
-        out.withdrawal = withdrawal_for(db, rec)  # None unless a superseded discovery idea
-    db.close()  # as in list_recommendations: don't hold the connection over the quote fetch
+    out = await run_in_threadpool(_load_recommendation, db, user.id, recommendation_id)
     # Pending rows, and ideas of any status (their page shows the price since it was issued); a
     # decided or replaced manual row shows no price, so it costs no quote fetch.
     statuses = ("PENDING", *DECIDED_STATUSES) if out.source == "discovery" else ("PENDING",)
