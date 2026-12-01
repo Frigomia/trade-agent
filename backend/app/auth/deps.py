@@ -15,7 +15,7 @@ from app.auth.tokens import (
     get_key_resolver,
     verify_token,
 )
-from app.db import get_session_factory, open_user_session
+from app.db import autocommit_session, get_session_factory, open_user_session
 from app.models import AppUser
 
 logger = logging.getLogger(__name__)
@@ -81,7 +81,7 @@ def _authenticate(
         logger.info("Rejected token: %s", exc)
         raise _not_authenticated() from None
 
-    with factory() as db:
+    with autocommit_session(factory) as db:
         row = db.get(AppUser, verified.user_id)
         # Role and status come from our own table on every request, so disabling a user takes
         # effect immediately rather than when their token expires. A user with a valid
