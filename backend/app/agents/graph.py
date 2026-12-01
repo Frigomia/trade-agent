@@ -105,7 +105,9 @@ async def news_agent(state: AnalysisState) -> dict[str, Any]:
         # Anthropic rejected the caller's own key (revoked, invalid, or out of credit): flag it so
         # the screen asks for a reconnect. The server key (client is None) is never flagged.
         if state["client"] is not None and is_key_problem(exc):
-            await run_in_threadpool(mark_needs_attention, state["user_id"])
+            await run_in_threadpool(
+                mark_needs_attention, state["user_id"], expected_api_key=state["client"].api_key
+            )
         logger.warning("Web second opinion failed for %s: %s", state["ticker"], type(exc).__name__)
         ai_analysis = None
     return {"ai_analysis": ai_analysis}

@@ -307,6 +307,31 @@ def test_a_key_anthropic_rejects_mid_chat_asks_for_a_reconnect(
     assert repr(ciphertext) not in caplog.text
 
 
+def test_a_key_replaced_mid_chat_is_not_flagged_when_the_old_one_is_rejected(
+    client, db_session, app_session_local
+):
+    import anthropic
+
+    rejected = _status_error(anthropic.AuthenticationError, 401, "nope")
+
+    def replace_the_key_then_reject(*_args, **_kwargs):
+        blob = encrypt_key(USER_ID, "sk-ant-the-replacement-key-1111")
+        db_session.query(UserApiKey).update({"ciphertext": blob})
+        db_session.commit()
+        raise rejected
+
+    with (
+        patch("app.routers.chat.run_chat", AsyncMock(side_effect=replace_the_key_then_reject)),
+        patch("app.db.SessionLocal", app_session_local),
+    ):
+        response = client.post("/chat", json={"session_id": "s1", "message": "hi"})
+
+    # This message failed with the old key; the new one stays usable.
+    assert response.status_code == 409
+    db_session.expire_all()
+    assert db_session.query(UserApiKey).one().status == "ok"
+
+
 def test_chat_with_a_users_key_never_logs_the_key(client, caplog):
     caplog.set_level(logging.DEBUG)
 
