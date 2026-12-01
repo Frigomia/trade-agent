@@ -286,8 +286,8 @@ Round and friendly, in two sizes. Panels are 22px; buttons, tiles, the web box a
 Pills (search bar, status pills, segmented controls, filter chips, the circular go button) are
 fully round. Company logos are circles showing the Logo.dev image where available, otherwise a
 two- or three-letter monogram on the Track colour. The app brand mark uses
-`frontend/public/los_trading_hermanos_logo.svg`, contained in a square without stretching, in the
-sidebar and signed-out screens. The browser icon uses the same SVG, with a raster favicon fallback
+`frontend/public/los_trading_hermanos_logo.png`, contained in a square without stretching, in the
+sidebar and signed-out screens. The browser icon uses the same PNG, with a raster favicon fallback
 and a 180px Apple touch icon generated from it.
 Borders are 1px. Dashed and dotted borders carry
 meaning (see below); nothing else is dashed.

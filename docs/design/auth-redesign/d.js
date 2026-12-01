@@ -33,4 +33,4 @@ function researchCard(extra) {
     '<div class="chips"><span class="chip">' + meterD(3) + 'High confidence</span><span class="chip">' + meterD(2) + "Medium risk</span></div>" +
     '<div class="ai"><p>Recurring revenue priced below peers.</p><p class="m">' + sparkD + "<b>Why now.</b> Q3 results on 6 Nov</p><p class=\"m\"><b>Risk to the thesis.</b> Top customers are 38% of revenue.</p><small>AI research summary · 2 cited sources</small></div>" + (extra || "") + "</article>";
 }
-var BRAND = '<a class="brand" href="#"><img src="../../../frontend/public/los_trading_hermanos_logo.svg" alt=""><span>trade-agent</span></a>';
+var BRAND = '<a class="brand" href="#"><img src="../../../frontend/public/los_trading_hermanos_logo.png" alt=""><span>trade-agent</span></a>';
