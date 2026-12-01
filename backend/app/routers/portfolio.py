@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import math
+import uuid
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Literal
@@ -8,6 +9,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app import holdings as holding_service
 from app.agents.market_data import fetch_next_earnings, fetch_quote_and_history
@@ -296,25 +298,19 @@ async def _earnings_for(
     return dict(zip(ordered, results, strict=True))
 
 
-@router.get(
-    "/alerts",
-    response_model=PortfolioAlertsOut,
-    dependencies=[Depends(rate_limiter("portfolio_alerts", limit=QUOTE_LIMIT_PER_MINUTE))],
-)
-async def get_alerts(
-    user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_user_db)
-) -> PortfolioAlertsOut:
-    """What on the user's holdings is worth a look: pending calls, upcoming earnings, big moves."""
+def _load_alert_facts(
+    db: Session, user_id: uuid.UUID
+) -> tuple[list[tuple[str, str, float | None, str]], list[PendingCall]]:
     held = (
         db.query(Holding)
-        .filter(Holding.user_id == user.id, Holding.shares > 0)
+        .filter(Holding.user_id == user_id, Holding.shares > 0)
         .order_by(Holding.ticker)
         .all()
     )
     pending = (
         db.query(Recommendation)
         .filter(
-            Recommendation.user_id == user.id,
+            Recommendation.user_id == user_id,
             Recommendation.status == "PENDING",
             Recommendation.source != "discovery",  # discovery ideas have their own feed
         )
@@ -328,6 +324,19 @@ async def get_alerts(
     calls = [PendingCall(id=r.id, ticker=r.ticker, action=r.action) for r in pending]
     # Everything needed is copied out; release the pooled connection before awaiting providers.
     db.close()
+    return rows, calls
+
+
+@router.get(
+    "/alerts",
+    response_model=PortfolioAlertsOut,
+    dependencies=[Depends(rate_limiter("portfolio_alerts", limit=QUOTE_LIMIT_PER_MINUTE))],
+)
+async def get_alerts(
+    user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_user_db)
+) -> PortfolioAlertsOut:
+    """What on the user's holdings is worth a look: pending calls, upcoming earnings, big moves."""
+    rows, calls = await run_in_threadpool(_load_alert_facts, db, user.id)
     tickers = {row[0] for row in rows}
     stocks = {row[0] for row in rows if row[3] != "ETF"}  # an ETF has no earnings
     sem = asyncio.Semaphore(8)  # one request budget for quotes and earnings lookups
@@ -352,6 +361,21 @@ async def get_alerts(
     return PortfolioAlertsOut(alerts=alerts, missing=missing)
 
 
+def _load_summary_rows(
+    db: Session, user_id: uuid.UUID
+) -> tuple[list[HoldingSummaryOut], list[WatchlistSummaryOut]]:
+    holdings = db.query(Holding).filter_by(user_id=user_id).order_by(Holding.ticker).all()
+    watchlist = (
+        db.query(WatchlistItem).filter_by(user_id=user_id).order_by(WatchlistItem.ticker).all()
+    )
+    rows = [HoldingSummaryOut.model_validate(h, from_attributes=True) for h in holdings]
+    watch_rows = [WatchlistSummaryOut.model_validate(w, from_attributes=True) for w in watchlist]
+    # Everything needed is copied out; release the pooled connection before awaiting quotes, which
+    # can take seconds (retries) during a market-data outage.
+    db.close()
+    return rows, watch_rows
+
+
 @router.get(
     "/summary",
     response_model=PortfolioSummaryOut,
@@ -360,15 +384,7 @@ async def get_alerts(
 async def get_summary(
     user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_user_db)
 ) -> PortfolioSummaryOut:
-    holdings = db.query(Holding).filter_by(user_id=user.id).order_by(Holding.ticker).all()
-    watchlist = (
-        db.query(WatchlistItem).filter_by(user_id=user.id).order_by(WatchlistItem.ticker).all()
-    )
-    rows = [HoldingSummaryOut.model_validate(h, from_attributes=True) for h in holdings]
-    watch_rows = [WatchlistSummaryOut.model_validate(w, from_attributes=True) for w in watchlist]
-    # Everything needed is copied out; release the pooled connection before awaiting quotes, which
-    # can take seconds (retries) during a market-data outage.
-    db.close()
+    rows, watch_rows = await run_in_threadpool(_load_summary_rows, db, user.id)
     open_rows = [r for r in rows if r.shares > 0]  # a fully sold holding stays a row, unpriced
     sem = asyncio.Semaphore(8)  # one request budget shared by metadata and quote lookups
     _, prices = await asyncio.gather(
@@ -420,6 +436,25 @@ async def get_summary(
     )
 
 
+def _load_target_ranges(
+    db: Session, user_id: uuid.UUID
+) -> tuple[dict[str, tuple[float, float]], dict[str, str | None]]:
+    items = (
+        db.query(WatchlistItem)
+        .filter(WatchlistItem.user_id == user_id, WatchlistItem.target_price_low.is_not(None))
+        .order_by(WatchlistItem.ticker)
+        .all()
+    )
+    ranges = {
+        i.ticker: (float(i.target_price_low), float(i.target_price_high))
+        for i in items
+        if i.target_price_low is not None and i.target_price_high is not None
+    }
+    stored_currency = {t: i.currency for i in items if (t := i.ticker) in ranges}
+    db.close()  # release the pooled connection before awaiting quotes
+    return ranges, stored_currency
+
+
 @router.get(
     "/insights",
     response_model=WatchlistInsightsOut,
@@ -433,19 +468,7 @@ async def get_watchlist_insights(
     Only rows with a range are priced. A stale or failed quote yields no insight and is reported
     in `missing`, so a quiet answer is never mistaken for "outside the range".
     """
-    items = (
-        db.query(WatchlistItem)
-        .filter(WatchlistItem.user_id == user.id, WatchlistItem.target_price_low.is_not(None))
-        .order_by(WatchlistItem.ticker)
-        .all()
-    )
-    ranges = {
-        i.ticker: (float(i.target_price_low), float(i.target_price_high))
-        for i in items
-        if i.target_price_low is not None and i.target_price_high is not None
-    }
-    stored_currency = {t: i.currency for i in items if (t := i.ticker) in ranges}
-    db.close()  # release the pooled connection before awaiting quotes
+    ranges, stored_currency = await run_in_threadpool(_load_target_ranges, db, user.id)
     sem = asyncio.Semaphore(8)
     # The currency lookups (cached, and only for a company saved without one) run beside the quotes.
     prices, found = await asyncio.gather(

@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app import fx
 from app.agents import market_data
@@ -19,14 +20,19 @@ LOOKUP_CONCURRENCY = 8
 
 
 async def load_analytics(db: Session, user_id: uuid.UUID) -> PortfolioExposure:
+    holdings = await run_in_threadpool(_load_positions, db, user_id)
+    exposure, _ = await load_fit_context(holdings)
+    return exposure
+
+
+def _load_positions(db: Session, user_id: uuid.UUID) -> list[PositionInput]:
     holdings = [
         PositionInput(row.ticker, row.name, float(row.shares), row.asset_type, row.sector, row.isin)
         for row in db.query(Holding).filter(Holding.user_id == user_id, Holding.shares > 0).all()
     ]
     # This service only reads. Release its connection before waiting on external providers.
     db.rollback()
-    exposure, _ = await load_fit_context(holdings)
-    return exposure
+    return holdings
 
 
 async def load_fit_context(
