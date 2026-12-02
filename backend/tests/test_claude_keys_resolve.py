@@ -159,3 +159,58 @@ def test_the_check_only_dependency_never_decrypts(db_session, monkeypatch):
     monkeypatch.setattr(settings, "key_encryption_secret", base64.b64encode(b"x" * 32).decode())
 
     claude_keys._usable_key_row(db_session, USER_ID, "user")  # no error: nothing is decrypted
+
+
+@pytest.mark.parametrize("change", ["replace", "remove", "reconnect"])
+def test_decryption_failure_cannot_flag_a_changed_credential(
+    db_session, app_session_local, change, caplog
+):
+    from app.routers.claude_key import _store
+
+    add_app_user(db_session, USER_ID, role="user")
+    _store(db_session, USER_ID, KEY)
+    original = db_session.query(UserApiKey).one().ciphertext
+
+    def fail_after_change(user_id, ciphertext):
+        assert ciphertext == original
+        if change in {"remove", "reconnect"}:
+            db_session.query(UserApiKey).delete()
+            db_session.query(AppUser).update({"claude_key_state": "none"})
+            db_session.commit()
+        if change != "remove":
+            _store(db_session, USER_ID, KEY if change == "reconnect" else KEY + "new")
+        raise claude_keys.KeyEncryptionError("stored key could not be decrypted")
+
+    with (
+        patch("app.db.SessionLocal", app_session_local),
+        patch("app.claude_keys.decrypt_key", side_effect=fail_after_change),
+        pytest.raises(ClaudeKeyRequired),
+    ):
+        resolve_client(db_session, USER_ID, "user")
+
+    db_session.expire_all()
+    row = db_session.query(UserApiKey).one_or_none()
+    assert row is None if change == "remove" else row.status == "ok"
+    assert db_session.get(AppUser, USER_ID).claude_key_state == (
+        "none" if change == "remove" else "ok"
+    )
+    assert KEY not in caplog.text
+    assert repr(original) not in caplog.text
+    assert original.hex() not in caplog.text
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_provider_failure_only_flags_the_key_used(db_session, app_session_local, changed):
+    from app.routers.claude_key import _store
+
+    add_app_user(db_session, USER_ID, role="user")
+    _store(db_session, USER_ID, KEY)
+    if changed:
+        _store(db_session, USER_ID, KEY + "new")
+    with patch("app.db.SessionLocal", app_session_local):
+        mark_needs_attention(USER_ID, expected_api_key=KEY)
+
+    db_session.expire_all()
+    expected = "ok" if changed else "needs_attention"
+    assert db_session.query(UserApiKey).one().status == expected
+    assert db_session.get(AppUser, USER_ID).claude_key_state == expected

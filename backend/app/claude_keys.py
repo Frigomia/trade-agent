@@ -150,41 +150,59 @@ def resolve_client(db: Session, user_id: uuid.UUID, role: str) -> Anthropic | No
     row = _usable_key_row(db, user_id, role)
     if row is None:
         return None
+    ciphertext = row.ciphertext
     try:
         return Anthropic(
-            api_key=decrypt_key(user_id, row.ciphertext),
+            api_key=decrypt_key(user_id, ciphertext),
             timeout=CLIENT_TIMEOUT_SECONDS,
             max_retries=CLIENT_MAX_RETRIES,
         )
     except KeyEncryptionError:
         logger.warning("A saved Claude key for user %s could not be decrypted", user_id)
         # Flag it so the Account page and the admin list show it; this runs in its own session.
-        mark_needs_attention(user_id)
+        mark_needs_attention(user_id, expected_ciphertext=ciphertext)
         raise ClaudeKeyRequired(needs_attention=True) from None
 
 
-def mark_needs_attention(user_id: uuid.UUID, *, expected_api_key: str | None = None) -> None:
+def mark_needs_attention(
+    user_id: uuid.UUID,
+    *,
+    expected_api_key: str | None = None,
+    expected_ciphertext: bytes | None = None,
+) -> None:
     """Flags the user's key as rejected by Anthropic (revoked or invalid), in its own session so it
     works from a background job. Does nothing when the user has no saved key."""
     with scoped_session(user_id) as db:
-        if expected_api_key is not None:
+        if expected_api_key is not None or expected_ciphertext is not None:
             # A request made with an older key must not disable a replacement saved meanwhile.
             row = db.query(UserApiKey).filter_by(user_id=user_id).with_for_update().one_or_none()
             if row is None:
                 return
+            if expected_ciphertext is not None and not secrets.compare_digest(
+                row.ciphertext, expected_ciphertext
+            ):
+                return
             try:
-                if not secrets.compare_digest(
+                if expected_api_key is not None and not secrets.compare_digest(
                     decrypt_key(user_id, row.ciphertext), expected_api_key
                 ):
                     return
             except KeyEncryptionError:
                 return
-        flagged = (
-            db.query(UserApiKey).filter_by(user_id=user_id).update({"status": "needs_attention"})
-        )
-        if flagged:
-            db.query(AppUser).filter_by(id=user_id).update({"claude_key_state": "needs_attention"})
-        db.commit()
+        try:
+            flagged = (
+                db.query(UserApiKey)
+                .filter_by(user_id=user_id)
+                .update({"status": "needs_attention"})
+            )
+            if flagged:
+                db.query(AppUser).filter_by(id=user_id).update(
+                    {"claude_key_state": "needs_attention"}
+                )
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
     if flagged:
         logger.warning("Claude key for user %s was rejected by Anthropic", user_id)
 
