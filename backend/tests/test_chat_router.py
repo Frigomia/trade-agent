@@ -426,3 +426,38 @@ def test_chat_rejects_a_bad_idea_id(client, monkeypatch, bad):
     response = client.post("/chat", json={"session_id": "s1", "message": "q", "idea_id": bad})
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("reconnect", [False, True])
+def test_stale_chat_failure_preserves_a_replacement_key(
+    client, db_session, app_session_local, reconnect
+):
+    import anthropic
+
+    from app.routers.claude_key import _store
+
+    replacement = "sk-ant-replacement-key-1111"
+
+    async def fail_after_replacement(*args, **kwargs):
+        assert kwargs["client"].api_key == "sk-ant-test-key-0000"
+        if reconnect:
+            db_session.query(UserApiKey).delete()
+            db_session.commit()
+        _store(db_session, USER_ID, replacement)
+        raise _status_error(anthropic.AuthenticationError, 401, "rejected")
+
+    with (
+        patch("app.routers.chat.run_chat", side_effect=fail_after_replacement),
+        patch("app.db.SessionLocal", app_session_local),
+    ):
+        response = client.post("/chat", json={"session_id": "s1", "message": "hi"})
+
+    assert response.status_code == 409
+    db_session.expire_all()
+    assert db_session.query(UserApiKey).one().status == "ok"
+    assert db_session.get(AppUser, USER_ID).claude_key_state == "ok"
+    with patch("app.routers.chat.run_chat", AsyncMock(return_value="ok")) as run:
+        assert (
+            client.post("/chat", json={"session_id": "s1", "message": "retry"}).status_code == 200
+        )
+    assert run.call_args.kwargs["client"].api_key == replacement
