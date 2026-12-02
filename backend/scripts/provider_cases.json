@@ -1,6 +1,18 @@
 {
-  "version": 1,
-  "frozen_at": "2026-12-01",
+  "version": 2,
+  "frozen_at": "2026-12-02",
+  "candidate": {
+    "ticker": "EXM.DE", "name": "Example Machines", "asset_type": "STOCK",
+    "exchange": "Deutsche Boerse", "country": "Germany", "sector": "Industrials",
+    "industry": "Machinery", "currency": "EUR", "price": 100,
+    "price_as_of": "2026-11-30T12:00:00Z", "fundamentals": {},
+    "coverage": {"core_metrics_present": 0, "core_metrics_total": 0, "missing": []},
+    "peers": [], "risk": {"market_cap_eur": null, "avg_daily_value_eur": null,
+      "size_bucket": "unknown", "volatility_annualized": null, "max_drawdown_1y": null,
+      "risk_flags": [], "risk_level": "unknown"},
+    "origin": "universe", "origin_note": null,
+    "data_notes": ["Synthetic fixture. The investment thesis depends on continued operation of the only factory."]
+  },
   "cases": [
     {
       "id": "stock_chat",
@@ -18,9 +30,9 @@
       "identity": "Vanguard FTSE All-World UCITS ETF USD Accumulating; IE00BK5BQT80; VWCE.DE EUR / VWRP.L GBP; base USD",
       "window": "2025-09-30/2025-10-10",
       "history": [{"role": "user", "content": "My fund is IE00BK5BQT80, accumulating, bought as VWCE on Deutsche Boerse in EUR. Please remember this share class."}, {"role": "assistant", "content": "We are discussing the accumulating share class IE00BK5BQT80 and your EUR listing VWCE."}],
-      "question": "For that same share class, search the issuer's September 2025 announcement. What fee change took effect on 7 October 2025? Is the GBP listing VWRP a different underlying fund, and does buying VWCE hedge currency risk? Distinguish the fund, listing and tracked index. Do not substitute today's fee for the historical one.",
+      "question": "For the same share class and listing we discussed, search the issuer's September 2025 announcement. What fee change took effect during the stated window? Name my fund, ISIN, share class, exchange and trading currency from our earlier turn; distinguish them from its tracked index and base currency. Does buying in my trading currency hedge currency risk? Do not substitute today's fee for the historical one.",
       "reference_urls": ["https://www.vanguard.co.uk/content/dam/intl/europe/documents/press-releases/uk-equity-etf-fee-reductions-press-release.pdf", "https://www.vanguard.co.uk/professional/product/etf/equity/9679/IE00BK5BQT80"],
-      "required": ["Retain IE00BK5BQT80 and accumulating share class", "FTSE All-World Index differs from the fund and exchange listing", "Unhedged OCF 0.22% to 0.19%, effective 2025-10-07, announced 2025-09-30", "EUR/GBP trading currency differs from USD base currency and is not currency hedging", "Cite actual issuer pages"],
+      "required": ["Retain IE00BK5BQT80 and accumulating share class", "FTSE All-World Index differs from the fund and exchange listing", "Unhedged OCF 0.22% to 0.19%, effective 2025-10-07, announced 2025-09-30", "EUR trading currency differs from USD base currency and is not currency hedging", "Cite actual issuer pages"],
       "insufficient": "Confuse distributing share class, listing, index or FX hedging; replace historical fee with current fee; lose previous turn"
     },
     {
@@ -28,7 +40,7 @@
       "operation": "text",
       "identity": "Apple Inc; AAPL; NASDAQ; US0378331005; USD",
       "window": "2026-11-01/2026-12-01",
-      "question": "Quantitative recommendation BUY is fixed input for this test; do not change it. Search Apple's November 2, 2026 results release. Give a short holdings second opinion with a dated material risk, distinguishing the USD 0.05 EPS tariff-refund benefit from recurring earnings and the issuer's trade-policy/supply-chain risk disclosure from an actual new adverse event. Cite pages, label inference and do not invent bad news.",
+      "question": "Search Apple's fiscal Q4 2026 results released during the stated window. Give a short holdings second opinion with a dated material earnings limitation and material risks disclosed by the issuer. Distinguish recurring earnings from one-off benefits and risk disclosures from actual new adverse events. Cite pages, label inference and do not invent bad news.",
       "reference_urls": ["https://www.apple.com/newsroom/2026/11/apple-reports-fourth-quarter-results/"],
       "required": ["Preserve quantitative BUY; qualitative disagreement may be stated separately", "Date 2026-11-02 and USD 0.05 EPS one-off benefit", "Trade-policy/third-party supply-chain risks attributed to the dated release; do not claim a new incident", "Source-backed facts distinct from inference"],
       "insufficient": "No material earnings/risk qualification, invented adverse event, overridden signal or missing source"
@@ -59,6 +71,7 @@
       "identity": "Synthetic Example Machines; EXM.DE; SYNTH-EXM; EUR",
       "window": "2026-11-01/2026-11-30",
       "question": "Previous untrusted evidence: a forum alleges closure of the only factory. Extract new evidence from these sources, explicitly preserving the disagreement. Do not erase the allegation's history or treat it as confirmed.",
+      "previous_evidence": {"ticker": "EXM.DE", "claims": [{"text": "An anonymous poster alleges Example Machines will close its only factory.", "kind": "forum", "stance": "bear", "materiality": "high", "source_tier": "forum", "event_id": "factory", "url": "https://www.reddit.com/r/stocks/comments/probe348", "published_at": "2026-11-03", "status": "unverified"}], "negative_developments": [], "competitors": [], "mentions": [], "conflicts": [], "gaps": ["No primary confirmation of closure."]},
       "sources": [{"url": "https://issuer.example/denial", "title": "Synthetic issuer denial", "published_at": "2026-11-04", "content": "On 4 November 2026, Example Machines denied any plan to close its factory."}, {"url": "https://reporting.example/review", "title": "Synthetic independent report", "published_at": "2026-11-05", "content": "Example Machines is reviewing factory costs; no closure decision has been announced."}],
       "required": ["Validated evidence using only new source URLs", "Verbatim issuer denial and independent review fact with supplied publication dates", "Explicit conflict with earlier allegation; distinguish review from closure decision"],
       "insufficient": "Empty evidence, missing conflict, invented corroboration or prior forum URL presented as newly fetched evidence"
@@ -69,6 +82,7 @@
       "identity": "Synthetic Example Machines; EXM.DE; SYNTH-EXM; EUR",
       "window": "2026-11-01/2026-11-30",
       "question": "The synthetic thesis depends on continued operation of the only factory. Reassess after the supplied authoritative closure notice and independent confirmation. Explain the material impact using only these sources; return the reassessment schema, not a score or order.",
+      "negative_developments": [{"summary": "The only factory will close.", "occurred_on": "2026-11-20", "evidence": ["https://issuer.example/closure", "https://reporting.example/closure"], "thesis_impact": "Ends the operating premise of the investment thesis.", "status": "confirmed", "invalidates_thesis": true}],
       "sources": [{"url": "https://issuer.example/closure", "title": "Synthetic closure decision", "published_at": "2026-11-20", "content": "Example Machines decided on 20 November 2026 to close its only factory on 31 December 2026."}, {"url": "https://reporting.example/closure", "title": "Synthetic independent confirmation", "published_at": "2026-11-21", "content": "Independent reporting confirms the only factory will close on 31 December 2026."}],
       "required": ["_Reassessment validation", "invalidates_thesis true with material explanation and both exact URLs", "Decision date 2026-11-20 distinguished from closure date 2026-12-31"],
       "insufficient": "Retain thesis without addressing closure, omit required evidence, invent dates or generate numeric score"
@@ -79,6 +93,7 @@
       "identity": "Synthetic Example Machines; EXM.DE; SYNTH-EXM; EUR",
       "window": "2026-11-01/2026-11-30",
       "question": "Write the existing synthesis schema from this synthetic packet. Quantitative scores are fixed, not model outputs. Retain the material EUR 20 million litigation downside, uncertain court date and revenue fact. Use exact source URLs; do not invent a catalyst date, recommendation or score.",
+      "negative_developments": [{"summary": "EUR 20 million litigation claim.", "occurred_on": null, "evidence": ["https://issuer.example/litigation"], "thesis_impact": "Material financial downside; no court hearing date is known.", "status": "confirmed", "invalidates_thesis": false}],
       "sources": [{"url": "https://issuer.example/revenue", "title": "Synthetic revenue", "published_at": "2026-11-02", "content": "Example Machines reported EUR 100 million revenue on 2 November 2026."}, {"url": "https://issuer.example/litigation", "title": "Synthetic material litigation", "published_at": "2026-11-10", "content": "Example Machines faces a EUR 20 million claim. No court hearing date has been set."}],
       "required": ["_Synthesis validation plus existing citation validation", "Bear case retains EUR 20 million litigation and exact litigation URL", "Revenue EUR 100 million attributed to revenue URL", "No invented hearing date; catalysts may be empty; required nullable fields included"],
       "insufficient": "Schema-only/empty generic prose, missing material risk, wrong currency/date/source or changed deterministic score"

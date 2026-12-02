@@ -120,8 +120,8 @@ not a substitute for revisions on same-key re-saves and switching away/back.
 
 ## Frozen eight-case gate and reproducible offline probe
 
-`backend/scripts/provider_cases.json` freezes the same identities, questions, time windows,
-reference facts, required risks and insufficient-coverage rules for every provider, before
+`backend/scripts/provider_cases.json` version 2 (2026-12-02) freezes the same identities,
+questions, time windows, reference facts, required risks and insufficient-coverage rules for every provider, before
 execution. Reuse this exact version in #347. Fixed extraction packets use explicitly synthetic
 `.example` sources; never pretend these are real fetched pages. The live text cases use public
 issuer references independently inspected on 2026-12-01:
@@ -134,6 +134,23 @@ issuer references independently inspected on 2026-12-01:
   unhedged FTSE All-World UCITS ETF. The historical window is intentional; today's fee differs.
   [Issuer identity/listings](https://www.vanguard.co.uk/professional/product/etf/equity/9679/IE00BK5BQT80)
   confirms accumulating share class, tracked index and trading/base currency distinctions.
+
+Version 2 replaces the unexecuted version 1 after the #356 review. Chat/news/thesis/synthesis
+now import their production system prompts, extraction retains its production prompt, and
+structured requests use the production input shapes. Synthetic candidate/evidence records are
+validated by existing models and numeric scores come from the deterministic evaluator. No real
+portfolio is loaded. Expected facts, reference URLs and evaluator-only identities are never
+added to the question; the ETF follow-up gets its identity only from conversation history.
+The stock-news question withholds the expected announcement date, earnings benefit and named
+risks, so repeating the question cannot satisfy those coverage checks.
+
+Response checks inspect closing answer text and its citation metadata, never raw search-result
+URLs or search narration. Tool-only structured providers ignore prose before tool input; only
+Kimi's JSON transport parses message text. Reassessment prose/evidence and negative-development
+URLs must stay within the supplied claim URLs. These are provenance checks, not a factual pass.
+Explicit HTTP 402 and OpenAI 429 `insufficient_quota` map to credential errors; ordinary 429
+throttling remains transient. Saved errors need only status and stable error code/type, never
+raw provider messages.
 
 From `backend/` (no network, no key needed):
 
@@ -194,8 +211,10 @@ established. Offline request construction is tested; it does not change any U to
 | Preliminary decision | Unverified baseline; current features retained | Unverified; disabled | Unverified; disabled; hosted search bound unresolved |
 
 Total live attempts: 0. Spend: USD 0. No provider has earned preliminary go.
-Local validation: 2944 existing backend tests passed, including #348 regressions; the 32 new
-offline probe tests passed separately with `--noconftest` (they need no database or Redis).
+Prior local validation: 2944 existing backend tests passed, including #348 regressions, and
+300 affected tests passed after rebasing onto master 534099b (including 32 version-1 offline
+probe tests). All 51 version-2 offline tests pass; offline tests use
+`--noconftest` because they need no database or Redis.
 Backend Ruff, formatting and mypy passed. Final caller review and independent security review
 found no concrete issues. These checks do not establish live model/search capabilities.
 Go requires 8/8 declared checks and zero material factual errors or material omissions under
