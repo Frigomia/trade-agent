@@ -263,6 +263,89 @@ body {
   }
 }
 
+/* Signed-out screens arrive once (components/auth/AuthShell.tsx, docs/design/auth-motion, direction A): the
+   background rings draw round, the waves rise, the headline, its line and the research card lift into place, and the
+   track-record strip slides out from under the card. The form card never moves. */
+:root {
+  --auth-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-auth-enter="ring"] {
+    stroke-dasharray: 1;
+    animation: 1600ms var(--auth-out) both auth-ring;
+  }
+
+  [data-auth-enter="ring"] + [data-auth-enter="ring"] {
+    animation-delay: 120ms;
+  }
+
+  [data-auth-enter="wave"] {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: 1100ms var(--auth-out) both auth-wave;
+  }
+
+  [data-auth-enter="wave"] + [data-auth-enter="wave"] {
+    animation-delay: 80ms;
+  }
+
+  [data-auth-enter="lift"] {
+    animation: 700ms var(--auth-out) var(--auth-delay, 0ms) both auth-lift;
+  }
+
+  [data-auth-enter="tuck"] {
+    animation: 650ms var(--auth-out) 520ms both auth-tuck;
+  }
+}
+
+/* Less motion: the left column only fades in; the background is still. */
+@media (prefers-reduced-motion: reduce) {
+  [data-auth-enter="lift"],
+  [data-auth-enter="tuck"] {
+    animation: 300ms ease-out both auth-fade;
+  }
+}
+
+/* The rings have pathLength 1: a dash of 1 is the whole ring, so it is complete after the draw. */
+@keyframes auth-ring {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes auth-wave {
+  from {
+    opacity: 0;
+    transform: scaleY(0.82);
+  }
+}
+
+@keyframes auth-lift {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes auth-tuck {
+  from {
+    opacity: 0;
+    transform: translate(-18px, -30px);
+  }
+}
+
+@keyframes auth-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Charts draw in from the left (price, backtest and Portfolio value) and the end dot follows; the
    allocation donut sweeps round. */
 @media (prefers-reduced-motion: no-preference) {

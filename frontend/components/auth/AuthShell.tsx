@@ -25,7 +25,8 @@ const PROMISE = "It shows its work, remembers how past calls turned out, and nev
 const PARTNER = "An advisory-only reasoning partner. You stay the decision-maker.";
 const ADVISORY = "Advisory information only, not investment advice.";
 
-/** The soft field behind every signed-out screen: two faint rings and two low waves (docs/design/auth-redesign). */
+/** The soft field behind every signed-out screen: two faint rings and two low waves (docs/design/auth-redesign).
+ * On arrival the rings draw round and the waves rise once (globals.css, docs/design/auth-motion). */
 function AuthBackdrop() {
   return (
     <Box
@@ -40,10 +41,10 @@ function AuthBackdrop() {
       }}
     >
       <svg viewBox="0 0 1440 900" preserveAspectRatio="none" width="100%" height="100%" style={{ position: "absolute", inset: 0 }}>
-        <circle cx="1240" cy="-120" r="560" fill="none" stroke="var(--auth-ring)" strokeWidth="1.5" />
-        <circle cx="1240" cy="-120" r="760" fill="none" stroke="var(--auth-ring)" strokeWidth="1.5" />
-        <path d="M0 610 C 260 540 430 740 720 790 S 1120 880 1440 790 L1440 900 L0 900 Z" fill="var(--auth-curve1)" />
-        <path d="M0 740 C 300 690 520 860 830 900 L0 900 Z" fill="var(--auth-curve2)" />
+        <circle data-auth-enter="ring" pathLength={1} cx="1240" cy="-120" r="560" fill="none" stroke="var(--auth-ring)" strokeWidth="1.5" />
+        <circle data-auth-enter="ring" pathLength={1} cx="1240" cy="-120" r="760" fill="none" stroke="var(--auth-ring)" strokeWidth="1.5" />
+        <path data-auth-enter="wave" d="M0 610 C 260 540 430 740 720 790 S 1120 880 1440 790 L1440 900 L0 900 Z" fill="var(--auth-curve1)" />
+        <path data-auth-enter="wave" d="M0 740 C 300 690 520 860 830 900 L0 900 Z" fill="var(--auth-curve2)" />
       </svg>
     </Box>
   );
@@ -73,7 +74,8 @@ function ProofCard() {
       <Box
         component="article"
         aria-label="An illustrative research card"
-        sx={{ ...panelSx, position: "relative", zIndex: 2, p: 2.5, display: "grid", gap: 1.75, boxShadow: "var(--auth-card-shadow)" }}
+        data-auth-enter="lift"
+        sx={{ "--auth-delay": "260ms", ...panelSx, position: "relative", zIndex: 2, p: 2.5, display: "grid", gap: 1.75, boxShadow: "var(--auth-card-shadow)" }}
       >
         <Box component="span" sx={{ justifySelf: "start", display: "inline-flex", alignItems: "center", minHeight: 24, px: 1.375, border: "1px dashed var(--line2)", borderRadius: 999, fontSize: "0.75rem", color: "var(--muted)" }}>
           Illustrative example, not a real recommendation
@@ -116,6 +118,7 @@ function ProofCard() {
         </Box>
       </Box>
       <Box
+        data-auth-enter="tuck"
         sx={{
           ...panelSx,
           position: "absolute",
@@ -185,11 +188,12 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <Box>
             <Typography
               component="p"
-              sx={{ fontSize: { xs: "1.875rem", md: "clamp(2rem, 3.9vw, 3.375rem)" }, fontWeight: 650, letterSpacing: "-0.045em", lineHeight: 1.06, maxWidth: { md: "15ch" }, textWrap: "balance" }}
+              data-auth-enter="lift"
+              sx={{ "--auth-delay": "60ms", fontSize: { xs: "1.875rem", md: "clamp(2rem, 3.9vw, 3.375rem)" }, fontWeight: 650, letterSpacing: "-0.045em", lineHeight: 1.06, maxWidth: { md: "15ch" }, textWrap: "balance" }}
             >
               {PROMISE}
             </Typography>
-            <Typography sx={{ color: "var(--text2)", mt: 2, maxWidth: "36ch", fontSize: { xs: "0.9375rem", md: "1.0625rem" }, lineHeight: 1.5 }}>{PARTNER}</Typography>
+            <Typography data-auth-enter="lift" sx={{ "--auth-delay": "160ms", color: "var(--text2)", mt: 2, maxWidth: "36ch", fontSize: { xs: "0.9375rem", md: "1.0625rem" }, lineHeight: 1.5 }}>{PARTNER}</Typography>
           </Box>
           <Box sx={{ display: { xs: "none", md: "block" } }}>
             <ProofCard />
