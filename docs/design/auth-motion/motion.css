@@ -1,0 +1,72 @@
+/* Three motion directions for the signed-out screens, on top of the approved D1 mock (../auth-redesign).
+   Mock, not the app. Rules all three keep: the form card never moves (no entrance, no focus or press animation),
+   every sequence plays once on arrival, nothing moves while someone types, and reduced motion keeps only fades. */
+.mbar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50; display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(10px); font-size: 13px; }
+.mbar button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; cursor: pointer; color: var(--text2); font-weight: 500; }
+.mbar button[aria-pressed="true"] { background: var(--accent-solid); color: var(--on-accent); }
+.mbar .sep { width: 1px; background: var(--line2); margin: 4px 2px; }
+.mnote { position: fixed; left: 50%; top: 30px; margin: 0; transform: translateX(-50%); z-index: 50; max-width: min(520px, calc(100% - 420px)); text-align: center; font-size: 13px; color: var(--muted); text-wrap: balance; }
+@media (max-width: 899px) { .mnote { display: none; } }
+
+/* Shared material */
+@property --sweep { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+:root { --out: cubic-bezier(0.16, 1, 0.3, 1); }
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---------- A · SETTLE: one quiet arrival, then stillness ---------- */
+  [data-v="a"] .bg .ring { stroke-dasharray: 4000; stroke-dashoffset: 4000; animation: ring-draw 1600ms var(--out) forwards; }
+  [data-v="a"] .bg .ring + .ring { animation-delay: 120ms; }
+  [data-v="a"] .bg .w1, [data-v="a"] .bg .w2 { transform-box: fill-box; transform-origin: bottom; animation: wave-rise 1100ms var(--out) both; }
+  [data-v="a"] .bg .w2 { animation-delay: 80ms; }
+  [data-v="a"] .hero, [data-v="a"] .lede { animation: lift 700ms var(--out) both; }
+  [data-v="a"] .hero { animation-delay: 60ms; } [data-v="a"] .lede { animation-delay: 160ms; }
+  [data-v="a"] .stack .rc { animation: lift 700ms var(--out) 260ms both; }
+  [data-v="a"] .stack .strip { animation: tuck 650ms var(--out) 520ms both; }
+
+  /* ---------- B · SHOWS ITS WORK: the card assembles like a finished call ---------- */
+  [data-v="b"] .hero, [data-v="b"] .lede { animation: fade 500ms ease-out both; }
+  [data-v="b"] .stack .rc { animation: lift 600ms var(--out) 150ms both; }
+  [data-v="b"] .rc .ill, [data-v="b"] .rc .id { animation: fade 400ms ease-out 350ms both; }
+  [data-v="b"] .rc .chip { animation: fade 300ms ease-out both; }
+  [data-v="b"] .rc .chip:nth-child(1) { animation-delay: 550ms; } [data-v="b"] .rc .chip:nth-child(2) { animation-delay: 650ms; }
+  [data-v="b"] .rc .meter i.f { animation: pip 220ms ease-out both; }
+  [data-v="b"] .rc .chip:nth-child(1) .meter i:nth-child(1) { animation-delay: 700ms; }
+  [data-v="b"] .rc .chip:nth-child(1) .meter i:nth-child(2) { animation-delay: 780ms; }
+  [data-v="b"] .rc .chip:nth-child(1) .meter i:nth-child(3) { animation-delay: 860ms; }
+  [data-v="b"] .rc .chip:nth-child(2) .meter i:nth-child(1) { animation-delay: 800ms; }
+  [data-v="b"] .rc .chip:nth-child(2) .meter i:nth-child(2) { animation-delay: 880ms; }
+  /* The dashed AI box draws its reasoning in line by line, a left-to-right wipe like the app's charts. */
+  [data-v="b"] .rc .ai > * { animation: wipe 520ms var(--out) both; }
+  [data-v="b"] .rc .ai > :nth-child(1) { animation-delay: 950ms; }
+  [data-v="b"] .rc .ai > :nth-child(2) { animation-delay: 1100ms; }
+  [data-v="b"] .rc .ai > :nth-child(3) { animation-delay: 1250ms; }
+  [data-v="b"] .rc .ai > :nth-child(4) { animation-delay: 1400ms; }
+  [data-v="b"] .rc .ai .m svg { animation: twinkle 900ms ease-out 1100ms both; }
+  /* Then the outcome: the strip slides out from under the card, 20 trading days later. */
+  [data-v="b"] .stack .strip { animation: tuck 650ms var(--out) 1650ms both; }
+
+  /* ---------- C · LIVING FIELD: a slow, barely-there background, everything else still ---------- */
+  [data-v="c"] .hero, [data-v="c"] .lede, [data-v="c"] .stack { animation: fade 500ms ease-out both; }
+  [data-v="c"] .bg .w1 { animation: drift 22s ease-in-out infinite alternate; }
+  [data-v="c"] .bg .w2 { animation: drift 30s ease-in-out -8s infinite alternate-reverse; }
+  [data-v="c"] .bg .ring { transform-box: view-box; transform-origin: 1240px -120px; animation: breathe 14s ease-in-out infinite alternate; }
+  [data-v="c"] .bg .ring + .ring { animation-duration: 18s; animation-delay: -4s; }
+  [data-v="c"] .stack { transition: transform 900ms var(--out); will-change: transform; }
+  [data-v="c"].paused .bg * { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero, .lede, .stack { animation: fade 300ms ease-out both; }
+}
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes lift { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+@keyframes tuck { from { opacity: 0; transform: translate(-18px, -30px); } }
+@keyframes ring-draw { to { stroke-dashoffset: 0; } }
+@keyframes wave-rise { from { opacity: 0; transform: scaleY(0.82); } }
+@keyframes pip { from { background: transparent; border-color: var(--line2); } }
+@keyframes wipe { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes twinkle { 0% { transform: scale(0.4) rotate(-30deg); opacity: 0; } 60% { transform: scale(1.2) rotate(8deg); opacity: 1; } 100% { transform: none; } }
+@keyframes drift { from { transform: translateX(-2.5%) translateY(0); } to { transform: translateX(2.5%) translateY(-1.5%); } }
+@keyframes breathe { from { transform: scale(1); } to { transform: scale(1.035); } }
