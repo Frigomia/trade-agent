@@ -75,26 +75,8 @@ reviews:
     title:
       mode: "warning"
       requirements: "Conventional Commits: starts with feat:, fix:, refactor:, docs:, test:, chore: or perf:, optional scope, then a short imperative summary."
-    custom_checks:
-      - name: "No order execution"
-        mode: "error"
-        instructions: |
-          Fail if the change adds or changes code that calls a broker or exchange API to place,
-          modify or cancel an order, or that approves or executes a recommendation without a person
-          doing it. Approval may only update local state. Pass otherwise, including for read-only
-          market data calls.
-      - name: "Generated migrations untouched"
-        mode: "error"
-        instructions: |
-          Fail if the change modifies, renames or deletes an existing file under
-          backend/migrations/versions/. Adding a new revision file is allowed, including a
-          hand-written RLS migration. Pass if the change does not touch that folder.
-      - name: "No raw exception text stored"
-        mode: "warning"
-        instructions: |
-          Fail if the change logs, stores or returns to a client the raw text of an exception
-          (str(exc), repr(exc), exc.args, a traceback), which can hold secrets or connection
-          strings. Logging the exception class name or a fixed message passes.
+    # No custom_checks: the first review failed with "Consumption pre-merge execution is not
+    # available yet". Those three rules are path instructions below instead.
 
   path_instructions:
     - path: "**"
@@ -102,8 +84,20 @@ reviews:
         This repository and its comments are public. Do not post a security weakness that was
         already there before the change. For any security finding, describe the weakness and the
         fix, with no working payload or steps to exploit it. Never quote a secret or personal data.
+        This system never places a trade: flag as critical any code that calls a broker or exchange
+        API to place, modify or cancel an order, or that approves or executes a recommendation
+        without a person. Approval may only update local state. Read-only market data calls are fine.
+    - path: "backend/migrations/versions/**"
+      instructions: |
+        Existing files here are generated and never edited by hand. Flag as critical any change that
+        modifies, renames or deletes an existing revision. A new revision is allowed, including a
+        hand-written RLS migration.
     - path: "backend/**/*.py"
       instructions: |
+        Flag raw exception text that is logged, stored or returned to a client (str(exc), repr(exc),
+        exc.args, a traceback): it can hold secrets or connection strings. Logging the exception
+        class name or a fixed message is fine.
+
         Changes to authentication, row-level security (RLS) or AI agent prompts must follow
         .agents/security-review.md. RLS relies on a transaction-local set_config, so it must never
         run on an AUTOCOMMIT connection. Database access in async routes goes through
