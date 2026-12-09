@@ -71,12 +71,9 @@ reviews:
     languagetool:
       enabled: false
 
-  pre_merge_checks:
-    title:
-      mode: "warning"
-      requirements: "Conventional Commits: starts with feat:, fix:, refactor:, docs:, test:, chore: or perf:, optional scope, then a short imperative summary."
-    # No custom_checks: the first review failed with "Consumption pre-merge execution is not
-    # available yet". Those three rules are path instructions below instead.
+  # No pre_merge_checks: with them (custom checks and a title requirement) every review failed at
+  # "Prepare review scope" with "Consumption pre-merge execution is not available yet". The
+  # order-execution, migration and exception-text rules are path instructions instead.
 
   path_instructions:
     - path: "**"
