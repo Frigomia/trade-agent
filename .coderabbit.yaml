@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit is the advisory reviewer. It comments on pull requests and nothing else: it must not
+# approve, block a merge or push code. Repository and comments are public. Review rules live in
+# AGENTS.md and CLAUDE.md (CodeRabbit finds them by name); this file sets the behaviour and the few
+# rules that need to be said again.
+
+language: "en-US"
+tone_instructions: "Short and concrete. Say what breaks and the fix. No praise, no restating the change."
+
+reviews:
+  profile: "assertive" # comments on every finding, nits included; "chill" if it gets too noisy
+  request_changes_workflow: false # never request changes, so it can never gate a merge
+  auto_approvals:
+    enabled: false # approval is a person's, from a code owner
+  high_level_summary: true
+  poem: false
+  review_status: true
+  review_details: true # shows ignored files and the extra context used, useful while tuning
+  collapse_walkthrough: true
+  abort_on_close: true
+
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    ignore_usernames:
+      - "dependabot[bot]" # version bumps are checked by CI and merged by dependabot-auto-merge
+
+  # Advisory only: no code, docstrings or tests are pushed to a pull request, because every commit
+  # in this repository is written and signed by a person.
+  finishing_touches:
+    docstrings:
+      enabled: false
+    unit_tests:
+      enabled: false
+    autofix:
+      enabled: false
+
+  path_filters:
+    - "!**/uv.lock"
+    - "!**/package-lock.json"
+    - "!docs/**"
+    - "!frontend/public/**"
+
+  # CI already runs ruff, eslint, gitleaks and actionlint and fails the build, so the same finding
+  # as a comment is noise. The other linters compete with ruff and eslint or only nag about style.
+  # Everything not listed stays on at its default (semgrep, trufflehog, zizmor, osv-scanner,
+  # hadolint, checkov, trivy, shellcheck, react-doctor) and runs only on files it understands.
+  tools:
+    ruff:
+      enabled: false
+    eslint:
+      enabled: false
+    gitleaks:
+      enabled: false
+    actionlint:
+      enabled: false
+    pylint:
+      enabled: false
+    flake8:
+      enabled: false
+    biome:
+      enabled: false
+    oxc:
+      enabled: false
+    markdownlint:
+      enabled: false
+    yamllint:
+      enabled: false
+    languagetool:
+      enabled: false
+
+  pre_merge_checks:
+    title:
+      mode: "warning"
+      requirements: "Conventional Commits: starts with feat:, fix:, refactor:, docs:, test:, chore: or perf:, optional scope, then a short imperative summary."
+    custom_checks:
+      - name: "No order execution"
+        mode: "error"
+        instructions: |
+          Fail if the change adds or changes code that calls a broker or exchange API to place,
+          modify or cancel an order, or that approves or executes a recommendation without a person
+          doing it. Approval may only update local state. Pass otherwise, including for read-only
+          market data calls.
+      - name: "Generated migrations untouched"
+        mode: "error"
+        instructions: |
+          Fail if the change modifies, renames or deletes an existing file under
+          backend/migrations/versions/. Adding a new revision file is allowed, including a
+          hand-written RLS migration. Pass if the change does not touch that folder.
+      - name: "No raw exception text stored"
+        mode: "warning"
+        instructions: |
+          Fail if the change logs, stores or returns to a client the raw text of an exception
+          (str(exc), repr(exc), exc.args, a traceback), which can hold secrets or connection
+          strings. Logging the exception class name or a fixed message passes.
+
+  path_instructions:
+    - path: "**"
+      instructions: |
+        This repository and its comments are public. Do not post a security weakness that was
+        already there before the change. For any security finding, describe the weakness and the
+        fix, with no working payload or steps to exploit it. Never quote a secret or personal data.
+    - path: "backend/**/*.py"
+      instructions: |
+        Changes to authentication, row-level security (RLS) or AI agent prompts must follow
+        .agents/security-review.md. RLS relies on a transaction-local set_config, so it must never
+        run on an AUTOCOMMIT connection. Database access in async routes goes through
+        run_in_threadpool, not the event loop.
+    - path: "backend/tests/**"
+      instructions: |
+        A test must fail if the behaviour it names breaks. Flag tests that only assert on mocks or
+        that pass without the change.
+    - path: "frontend/**/*.{ts,tsx}"
+      instructions: |
+        Check accessibility (labels, focus, keyboard, contrast) and that motion respects
+        prefers-reduced-motion. The sign-in form card must never get entrance, pointer, focus or
+        press animation.
+
+chat:
+  auto_reply: true # answers when someone replies to a CodeRabbit comment or mentions it
+  allow_non_org_members: false # on a public repository, only members can talk to the bot
+  art: false

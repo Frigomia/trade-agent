@@ -55,3 +55,21 @@ describe("BrandMark", () => {
     expect(statSync("public/los_trading_hermanos_logo.png").size).toBeLessThan(40_000);
   });
 });
+
+describe("AuthShell arrival", () => {
+  it("animates the background and the left column, never the form", () => {
+    const { container } = render(
+      <AuthShell>
+        <form aria-label="Sign in">
+          <input aria-label="Email" />
+        </form>
+      </AuthShell>,
+    );
+
+    const moving = [...container.querySelectorAll("[data-auth-enter]")].map((el) => el.getAttribute("data-auth-enter"));
+    expect(moving).toEqual(["ring", "ring", "wave", "wave", "lift", "lift", "lift", "tuck"]);
+    const form = screen.getByRole("form", { name: "Sign in" });
+    expect(form.closest("[data-auth-enter]")).toBeNull();
+    expect(form.parentElement?.querySelector("[data-auth-enter]")).toBeNull();
+  });
+});

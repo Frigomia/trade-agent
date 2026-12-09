@@ -287,7 +287,10 @@ Pills (search bar, status pills, segmented controls, filter chips, the circular 
 fully round. Company logos are circles showing the Logo.dev image where available, otherwise a
 two- or three-letter monogram on the Track colour. The app brand mark uses
 `frontend/public/los_trading_hermanos_logo.png`, contained in a square without stretching, in the
-sidebar and signed-out screens. The browser icon uses the same PNG, with a raster favicon fallback
+sidebar and signed-out screens. The signed-out screens arrive once in about a second (docs/design/auth-motion,
+direction A): the background rings draw, the waves rise, the headline, its line and the research card lift into place
+and the track-record strip slides out from under the card. The form card never moves; under reduced motion the left
+column only fades. The browser icon uses the same PNG, with a raster favicon fallback
 and a 180px Apple touch icon generated from it.
 Borders are 1px. Dashed and dotted borders carry
 meaning (see below); nothing else is dashed.
