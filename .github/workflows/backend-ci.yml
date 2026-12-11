@@ -138,8 +138,15 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      # orjson has no patched release for these four (latest, 3.13.0, is affected). It comes in
+      # through langsmith and langgraph-sdk. Remove the ignores as soon as a fixed orjson ships.
       - name: Dependency vulnerability scan (pip-audit)
-        run: uv run pip-audit
+        run: >-
+          uv run pip-audit
+          --ignore-vuln PYSEC-2026-4403
+          --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405
+          --ignore-vuln PYSEC-2026-4406
 
       - name: Security lint (bandit)
         run: uv run bandit -r app
