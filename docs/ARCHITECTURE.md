@@ -914,6 +914,12 @@ the matching saved credential as `needs_attention` and returns a fixed reconnect
 in-flight request cannot flag a newly replaced key. An admin's server fallback never flags a saved
 user credential. Already-dispatched external requests may still consume provider budget.
 
+Chat and holdings news use the same locked expected-key check. A decryption failure instead
+compares the original encrypted row snapshot under that lock, without decrypting the current row,
+so replacement or removal/reconnect cannot flag a newer credential. Same-key provider failures
+across re-saves still need the credential revision planned in #346; #348 only fixes the existing
+Claude key race. Keys and ciphertext are never returned or included in logs/traces.
+
 All Tavily searches, including candidate searches, follow-ups and daily theme searches, first
 claim one atomic Redis budget unit at `discovery:tavily:YYYY-MM-DD`. The owner-wide
 `TAVILY_DAILY_SEARCH_LIMIT` defaults to 200 attempts per UTC day; zero disables searches. Denied
